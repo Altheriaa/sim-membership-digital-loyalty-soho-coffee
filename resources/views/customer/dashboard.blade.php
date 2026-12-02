@@ -174,13 +174,24 @@
                             <a href="{{ route('customer.receipt', $order) }}"
                                 class="block py-3 text-xs transition-colors hover:bg-accent/40 {{ $focus }}">
                                 <div class="leader-row">
-                                    <span class="font-mono font-bold text-foreground">{{ $order->number }}</span>
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-mono font-bold text-foreground">{{ $order->number }}</span>
+                                        @if ($order->isVoided())
+                                            <span class="rounded border border-red-300 bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-900 dark:border-red-800 dark:bg-red-950/70 dark:text-red-200">
+                                                Dibatalkan
+                                            </span>
+                                        @endif
+                                    </div>
                                     <span class="leader-fill" aria-hidden="true"></span>
-                                    <span class="font-mono font-extrabold text-foreground tabular-nums">{{ Rupiah::format($order->total) }}</span>
+                                    <span class="font-mono font-extrabold tabular-nums {{ $order->isVoided() ? 'line-through text-muted-foreground' : 'text-foreground' }}">{{ Rupiah::format($order->total) }}</span>
                                 </div>
                                 <div class="mt-1 flex items-center justify-between text-[11px] text-muted-foreground">
                                     <span>{{ $order->created_at->translatedFormat('d M Y, H:i') }}</span>
-                                    <span class="font-mono font-bold text-foreground tabular-nums">+{{ number_format($order->points_earned) }} poin</span>
+                                    @if ($order->isVoided())
+                                        <span class="font-semibold text-red-900 dark:text-red-200">Poin dibatalkan</span>
+                                    @else
+                                        <span class="font-mono font-bold text-foreground tabular-nums">+{{ number_format($order->points_earned) }} poin</span>
+                                    @endif
                                 </div>
                             </a>
                         </li>

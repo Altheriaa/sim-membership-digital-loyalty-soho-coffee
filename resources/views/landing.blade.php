@@ -234,7 +234,7 @@
                                 </button>
                             </div>
                             <p class="text-xs leading-relaxed text-muted-foreground">
-                                Poin dihitung dari subtotal sebelum potongan voucher dan pajak.
+                                Poin dihitung dari subtotal bersih setelah potongan voucer dan tukar poin, sebelum pajak.
                             </p>
                         </div>
                     </div>

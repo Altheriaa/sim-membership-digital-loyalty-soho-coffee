@@ -20,15 +20,15 @@
         <article class="relative overflow-hidden rounded-2xl border border-border bg-card text-card-foreground">
             <div class="p-5 text-center">
                 <span class="inline-block rounded-md bg-secondary px-2.5 py-0.5 text-[10px] font-bold text-secondary-foreground">
-                    {{ $voucher->voucher->type->label() }}
+                    {{ $voucher->resolvedType()->label() }}
                 </span>
                 <h1 class="mt-2 text-xl font-extrabold tracking-tight text-foreground">
-                    {{ $voucher->voucher->name }}
+                    {{ $voucher->resolvedName() }}
                 </h1>
-                @if ($voucher->voucher->menuItem)
-                    <p class="mt-1 text-xs text-muted-foreground">Gratis 1 porsi <strong class="font-bold text-foreground">{{ $voucher->voucher->menuItem->name }}</strong></p>
-                @elseif ($voucher->voucher->discount_amount > 0)
-                    <p class="mt-1 text-xs text-muted-foreground">Potongan harga <strong class="font-mono font-bold text-foreground">{{ Rupiah::format($voucher->voucher->discount_amount) }}</strong></p>
+                @if ($voucher->resolvedType() === \App\VoucherType::FreeItem && $voucher->resolvedMenuItemName())
+                    <p class="mt-1 text-xs text-muted-foreground">Gratis 1 porsi <strong class="font-bold text-foreground">{{ $voucher->resolvedMenuItemName() }}</strong></p>
+                @elseif ($voucher->resolvedBenefitAmount() > 0)
+                    <p class="mt-1 text-xs text-muted-foreground">Potongan harga <strong class="font-mono font-bold text-foreground">{{ Rupiah::format($voucher->resolvedBenefitAmount()) }}</strong></p>
                 @endif
 
                 {{-- High-Contrast Claim Code Box --}}

@@ -439,6 +439,10 @@
 
                 <!-- Bagian Uang Tunai -->
                 <div x-show="paymentMethod === 'cash'" class="flex flex-col gap-2 pt-1">
+                    <p x-show="cart.length > 0 && total === 0"
+                        class="rounded border border-border bg-background px-2.5 py-2 text-[11px] font-medium text-foreground">
+                        Tagihan Rp 0 (lunas oleh voucer atau poin). Langsung klik Bayar Tunai untuk mencetak struk.
+                    </p>
                     <label for="cash-received-input" class="sr-only">Uang diterima</label>
                     <input id="cash-received-input" type="number" x-model="cashReceived"
                         placeholder="Uang diterima (Rp)" min="0" step="1"

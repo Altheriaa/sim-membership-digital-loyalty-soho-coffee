@@ -35,7 +35,7 @@ class HistoryController extends Controller
 
         abort_if($order->member_id !== $member->id, 403);
 
-        $order->load(['cashier', 'member', 'items']);
+        $order->load(['cashier', 'member', 'voucher', 'items']);
 
         return view('customer.history.receipt', [
             'member' => $member,

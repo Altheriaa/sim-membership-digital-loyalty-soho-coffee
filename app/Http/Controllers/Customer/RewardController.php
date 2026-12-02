@@ -38,7 +38,7 @@ class RewardController extends Controller
         $member = Auth::guard('customer')->user();
 
         $claimed = DB::transaction(function () use ($member, $voucher): MemberVoucher {
-            $lockedVoucher = Voucher::query()->lockForUpdate()->findOrFail($voucher->id);
+            $lockedVoucher = Voucher::query()->with('menuItem')->lockForUpdate()->findOrFail($voucher->id);
 
             if (! $lockedVoucher->isOpenForClaims()) {
                 throw ValidationException::withMessages([
@@ -78,6 +78,12 @@ class RewardController extends Controller
 
             return $lockedMember->vouchers()->create([
                 'voucher_id' => $lockedVoucher->id,
+                'voucher_name' => $lockedVoucher->name,
+                'voucher_type' => $lockedVoucher->type,
+                'voucher_discount_amount' => $lockedVoucher->discount_amount,
+                'voucher_menu_item_id' => $lockedVoucher->menu_item_id,
+                'voucher_menu_item_name' => $lockedVoucher->menuItem?->name,
+                'voucher_menu_item_price' => $lockedVoucher->menuItem?->price,
                 'code' => MemberVoucher::generateCode(),
                 'status' => 'active',
                 'points_spent' => $lockedVoucher->points_cost,

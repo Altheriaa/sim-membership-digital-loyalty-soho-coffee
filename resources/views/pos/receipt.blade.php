@@ -70,17 +70,22 @@
                     @if ($order->points_redeemed > 0)
                         <div class="flex justify-between text-muted-foreground">
                             <span>Poin ditukar:</span>
-                            <span class="tabular-nums">-{{ number_format($order->points_redeemed) }} poin</span>
+                            <span class="tabular-nums {{ $order->isVoided() ? 'line-through' : '' }}">-{{ number_format($order->points_redeemed) }} poin</span>
                         </div>
                     @endif
-                    <div class="flex justify-between text-primary font-medium">
+                    <div class="flex justify-between font-medium {{ $order->isVoided() ? 'text-muted-foreground' : 'text-foreground' }}">
                         <span>Poin didapat:</span>
-                        <span class="tabular-nums">+{{ number_format($order->points_earned) }} poin</span>
+                        <span class="tabular-nums {{ $order->isVoided() ? 'line-through' : '' }}">+{{ number_format($order->points_earned) }} poin</span>
                     </div>
                     <div class="flex justify-between text-muted-foreground">
-                        <span>Total saldo poin:</span>
+                        <span>Saldo saat transaksi:</span>
                         <span class="tabular-nums font-medium text-foreground">{{ number_format($order->member_points_after) }} poin</span>
                     </div>
+                    @if ($order->isVoided())
+                        <p class="mt-1 rounded border border-red-300 bg-red-100 px-2 py-1 text-[10px] font-semibold text-red-900 dark:border-red-800 dark:bg-red-950/70 dark:text-red-200">
+                            Transaksi dibatalkan; mutasi poin dan voucer telah dipulihkan.
+                        </p>
+                    @endif
                 </div>
             @endif
 

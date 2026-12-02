@@ -46,9 +46,14 @@
                         >
                         <div>
                             <h1 class="font-serif text-lg font-bold tracking-tight text-foreground uppercase leading-none">
-                                Soho Caffe
+                                {{ config('app.name') }}
                             </h1>
-                            <p class="text-[11px] text-muted-foreground font-medium mt-0.5">Coffee & Eatery · Laporan Penjualan & Pembukuan</p>
+                            <p class="text-[11px] text-muted-foreground font-medium mt-0.5">
+                                Laporan Penjualan & Pembukuan
+                                @if ($isCashierScoped ?? false)
+                                    · Rekap Kasir ({{ auth()->user()->name }})
+                                @endif
+                            </p>
                         </div>
                     </div>
 
@@ -195,7 +200,12 @@
                     <h3 id="orders-list-heading" class="font-serif text-xs font-bold uppercase tracking-wider text-foreground">
                         Rincian Transaksi Penjualan
                     </h3>
-                    <span class="text-[10px] text-muted-foreground tabular-nums">{{ number_format($orders->count()) }} transaksi terdata</span>
+                    <span class="text-[10px] text-muted-foreground tabular-nums">
+                        {{ number_format($totalOrders) }} sah
+                        @if (($totalVoidedOrders ?? 0) > 0)
+                            · {{ number_format($totalVoidedOrders) }} dibatalkan
+                        @endif
+                    </span>
                 </div>
 
                 @if ($orders->isEmpty())
@@ -232,7 +242,7 @@
                                     <td class="py-1.5 px-1.5 leading-tight">
                                         @if ($order->member)
                                             <span class="font-medium text-foreground block">{{ $order->member->name }}</span>
-                                            <span class="text-[9px] text-muted-foreground tabular-nums">{{ $order->member->phone }}</span>
+                                            <span class="text-[9px] text-muted-foreground tabular-nums">{{ $order->member->displayPhone() }}</span>
                                         @else
                                             <span class="text-muted-foreground">Umum</span>
                                         @endif
@@ -315,7 +325,7 @@
 
                 <!-- Footer Legalitas -->
                 <div class="mt-4 pt-2 border-t border-dashed border-border/80 flex items-center justify-between text-[9px] text-muted-foreground">
-                    <span>Dokumen rekapitulasi resmi sistem POS Soho Caffe.</span>
+                    <span>Dokumen rekapitulasi resmi sistem POS {{ config('app.name') }}.</span>
                     <span class="tabular-nums">Hal Cetak Resmi · {{ now()->format('d/m/Y H:i:s') }}</span>
                 </div>
             </section>

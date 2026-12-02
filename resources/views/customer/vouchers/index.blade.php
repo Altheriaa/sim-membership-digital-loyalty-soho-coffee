@@ -43,9 +43,9 @@
                             <div class="flex items-start justify-between gap-2">
                                 <div>
                                     <span class="rounded-md bg-secondary px-2 py-0.5 text-[10px] font-bold text-secondary-foreground">
-                                        {{ $voucher->voucher->type->label() }}
+                                        {{ $voucher->resolvedType()->label() }}
                                     </span>
-                                    <h2 class="mt-1.5 text-base font-extrabold tracking-tight text-foreground">{{ $voucher->voucher->name }}</h2>
+                                    <h2 class="mt-1.5 text-base font-extrabold tracking-tight text-foreground">{{ $voucher->resolvedName() }}</h2>
                                 </div>
 
                                 <span class="rounded-md px-2 py-0.5 text-[10px] font-bold {{ $voucher->statusLabel() === 'Siap Digunakan' ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300' : 'bg-secondary text-muted-foreground' }}">

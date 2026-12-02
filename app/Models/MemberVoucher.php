@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\Rupiah;
+use App\VoucherType;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -10,7 +12,22 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
-#[Fillable(['member_id', 'voucher_id', 'code', 'status', 'points_spent', 'expires_at', 'used_at', 'order_id'])]
+#[Fillable([
+    'member_id',
+    'voucher_id',
+    'voucher_name',
+    'voucher_type',
+    'voucher_discount_amount',
+    'voucher_menu_item_id',
+    'voucher_menu_item_name',
+    'voucher_menu_item_price',
+    'code',
+    'status',
+    'points_spent',
+    'expires_at',
+    'used_at',
+    'order_id',
+])]
 class MemberVoucher extends Model
 {
     /** @use HasFactory<MemberVoucherFactory> */
@@ -22,6 +39,10 @@ class MemberVoucher extends Model
     protected function casts(): array
     {
         return [
+            'voucher_type' => VoucherType::class,
+            'voucher_discount_amount' => 'integer',
+            'voucher_menu_item_id' => 'integer',
+            'voucher_menu_item_price' => 'integer',
             'points_spent' => 'integer',
             'expires_at' => 'datetime',
             'used_at' => 'datetime',
@@ -107,6 +128,50 @@ class MemberVoucher extends Model
         $diffMinutes = (int) $now->diffInMinutes($this->expires_at);
 
         return "{$diffMinutes} menit lagi";
+    }
+
+    public function resolvedName(): string
+    {
+        return $this->voucher_name ?? $this->voucher?->name ?? 'Voucer';
+    }
+
+    public function resolvedType(): VoucherType
+    {
+        return $this->voucher_type ?? $this->voucher?->type ?? VoucherType::DiscountAmount;
+    }
+
+    public function resolvedMenuItemId(): ?int
+    {
+        return $this->voucher_type !== null
+            ? $this->voucher_menu_item_id
+            : $this->voucher?->menu_item_id;
+    }
+
+    public function resolvedMenuItemName(): ?string
+    {
+        return $this->voucher_type !== null
+            ? $this->voucher_menu_item_name
+            : $this->voucher?->menuItem?->name;
+    }
+
+    public function resolvedBenefitAmount(): int
+    {
+        if ($this->voucher_type !== null) {
+            return (int) match ($this->voucher_type) {
+                VoucherType::FreeItem => $this->voucher_menu_item_price ?? $this->voucher?->menuItem?->price ?? 0,
+                VoucherType::DiscountAmount => $this->voucher_discount_amount ?? 0,
+            };
+        }
+
+        return $this->voucher?->benefitAmount() ?? 0;
+    }
+
+    public function resolvedBenefitLabel(): string
+    {
+        return match ($this->resolvedType()) {
+            VoucherType::FreeItem => 'Gratis: '.($this->resolvedMenuItemName() ?? 'Menu hadiah'),
+            VoucherType::DiscountAmount => 'Diskon '.Rupiah::format($this->resolvedBenefitAmount()),
+        };
     }
 
     public static function generateCode(): string

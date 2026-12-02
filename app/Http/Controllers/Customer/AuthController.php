@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 class AuthController extends Controller
@@ -85,6 +86,17 @@ class AuthController extends Controller
                 ->with('status', 'Kode OTP baru saja dikirim. Periksa WhatsApp Anda atau tunggu beberapa saat.');
         }
 
+        $cooldownKey = $this->otpCooldownKey($normalized);
+        $cooldownUntil = (int) Cache::get($cooldownKey, 0);
+
+        if (Carbon::now()->timestamp < $cooldownUntil) {
+            $secondsLeft = $cooldownUntil - Carbon::now()->timestamp;
+
+            return back()->withInput()->withErrors([
+                'phone' => "Kode OTP untuk nomor ini baru saja dikirim. Tunggu {$secondsLeft} detik sebelum meminta ulang.",
+            ]);
+        }
+
         $otp = (string) random_int(1000, 9999);
         $expiresAt = Carbon::now()->addMinutes(5);
 
@@ -97,9 +109,12 @@ class AuthController extends Controller
             ]);
 
             return back()->withInput()->withErrors([
-                'phone' => 'Gagal mengirim OTP: '.$e->getMessage(),
+                'phone' => 'Gagal mengirim kode OTP ke WhatsApp saat ini. Silakan coba beberapa saat lagi.',
             ]);
         }
+
+        $resendAt = Carbon::now()->addSeconds(60)->timestamp;
+        Cache::put($cooldownKey, $resendAt, 60);
 
         session([
             'customer_otp_phone' => $normalized,
@@ -107,7 +122,7 @@ class AuthController extends Controller
             'customer_otp_code' => $otp,
             'customer_otp_expires' => $expiresAt->timestamp,
             'customer_otp_attempts' => 0,
-            'customer_otp_resend_at' => Carbon::now()->addSeconds(60)->timestamp,
+            'customer_otp_resend_at' => $resendAt,
         ]);
 
         return redirect()->route('customer.otp');
@@ -134,7 +149,10 @@ class AuthController extends Controller
             return redirect()->route('customer.login');
         }
 
-        $resendAt = (int) session('customer_otp_resend_at', 0);
+        $phone = (string) session('customer_otp_phone');
+        $cooldownKey = $this->otpCooldownKey($phone);
+        $resendAt = max((int) session('customer_otp_resend_at', 0), (int) Cache::get($cooldownKey, 0));
+
         if (Carbon::now()->timestamp < $resendAt) {
             $secondsLeft = $resendAt - Carbon::now()->timestamp;
 
@@ -143,7 +161,6 @@ class AuthController extends Controller
             ]);
         }
 
-        $phone = session('customer_otp_phone');
         $otp = (string) random_int(1000, 9999);
         $expiresAt = Carbon::now()->addMinutes(5);
 
@@ -156,15 +173,18 @@ class AuthController extends Controller
             ]);
 
             return redirect()->route('customer.otp')->withErrors([
-                'otp' => 'Gagal mengirim ulang OTP: '.$e->getMessage(),
+                'otp' => 'Gagal mengirim ulang kode OTP ke WhatsApp saat ini. Silakan coba beberapa saat lagi.',
             ]);
         }
+
+        $nextResendAt = Carbon::now()->addSeconds(60)->timestamp;
+        Cache::put($cooldownKey, $nextResendAt, 60);
 
         session([
             'customer_otp_code' => $otp,
             'customer_otp_expires' => $expiresAt->timestamp,
             'customer_otp_attempts' => 0,
-            'customer_otp_resend_at' => Carbon::now()->addSeconds(60)->timestamp,
+            'customer_otp_resend_at' => $nextResendAt,
         ]);
 
         return redirect()->route('customer.otp')->with('status', 'Kode OTP baru berhasil dikirim ke WhatsApp Anda.');
@@ -225,6 +245,7 @@ class AuthController extends Controller
         );
 
         session()->forget(['customer_otp_phone', 'customer_otp_name', 'customer_otp_code', 'customer_otp_expires', 'customer_otp_attempts', 'customer_otp_resend_at']);
+        Cache::forget($this->otpCooldownKey((string) $storedPhone));
 
         session()->regenerate();
 
@@ -240,5 +261,10 @@ class AuthController extends Controller
         request()->session()->regenerateToken();
 
         return redirect()->route('customer.login');
+    }
+
+    private function otpCooldownKey(string $normalizedPhone): string
+    {
+        return 'customer-otp-cooldown:'.$normalizedPhone;
     }
 }

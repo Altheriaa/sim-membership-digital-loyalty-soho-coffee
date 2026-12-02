@@ -8,6 +8,7 @@ export default function pointsEstimator({
     tiers = [],
     checkPhoneUrl = '',
     slideCount = 4,
+    previewLimitPerCategory = 3,
 } = {}) {
     return {
         items,
@@ -15,12 +16,14 @@ export default function pointsEstimator({
         spendPerPoint,
         checkPhoneUrl,
         slideCount,
+        previewLimitPerCategory,
         activeSlide: 0,
         touchStartX: null,
         quantities: Object.fromEntries(items.map((item) => [item.id, 0])),
         tierIndex: 0,
         selectedCategory: 'all',
         search: '',
+        showAllMenu: false,
         phone: '',
         phoneState: 'idle',
         phoneError: '',
@@ -87,6 +90,37 @@ export default function pointsEstimator({
             return categoryMatch && searchMatch;
         },
 
+        isMenuVisible(categoryId, name, indexInCategory) {
+            if (!this.matchesItem(categoryId, name)) {
+                return false;
+            }
+
+            if (this.showAllMenu || this.selectedCategory !== 'all' || this.search.trim() !== '') {
+                return true;
+            }
+
+            return indexInCategory < this.previewLimitPerCategory;
+        },
+
+        get hasHiddenMenuItems() {
+            if (this.showAllMenu || this.selectedCategory !== 'all' || this.search.trim() !== '') {
+                return false;
+            }
+
+            const countsByCategory = new Map();
+
+            for (const item of this.items) {
+                const count = (countsByCategory.get(item.category_id) ?? 0) + 1;
+                countsByCategory.set(item.category_id, count);
+
+                if (count > this.previewLimitPerCategory) {
+                    return true;
+                }
+            }
+
+            return false;
+        },
+
         get visibleItemCount() {
             return this.items.filter((item) => this.matchesItem(item.category_id, item.name)).length;
         },
@@ -94,6 +128,7 @@ export default function pointsEstimator({
         resetFilter() {
             this.selectedCategory = 'all';
             this.search = '';
+            this.showAllMenu = true;
         },
 
         get itemCount() {

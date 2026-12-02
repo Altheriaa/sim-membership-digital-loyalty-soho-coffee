@@ -26,17 +26,15 @@ class DashboardController extends Controller
         $endOfLastMonth = $now->copy()->subMonthNoOverflow()->endOfMonth();
 
         $thisMonthOrders = Order::query()->notVoided()->whereBetween('created_at', [$startOfMonth, $endOfMonth]);
-        $lastMonthOrders = Order::query()->notVoided()->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth]);
 
         $monthlyRevenue = (int) (clone $thisMonthOrders)->sum('total');
         $totalOrdersCount = (clone $thisMonthOrders)->count();
 
-        $MembersCount = Member::query()->count();
         $totalMembersCount = Member::query()->count();
         $todayNewMembers = Member::query()->whereDate('created_at', today())->count();
 
-        $totalMembersWithOrders = Member::query()->has('orders')->count();
-        $repeatMembersCount = Member::query()->has('orders', '>=', 2)->count();
+        $totalMembersWithOrders = Member::query()->whereHas('orders', fn ($query) => $query->notVoided())->count();
+        $repeatMembersCount = Member::query()->whereHas('orders', fn ($query) => $query->notVoided(), '>=', 2)->count();
         $retentionRate = $totalMembersWithOrders > 0
             ? round(($repeatMembersCount / $totalMembersWithOrders) * 100, 1)
             : 0;
@@ -62,14 +60,14 @@ class DashboardController extends Controller
                 'today' => number_format($todayOrdersCount, 0, ',', '.').' transaksi',
             ],
             'new_members' => [
-                'value' => number_format($MembersCount, 0, ',', '.'),
-                'raw' => $MembersCount,
+                'value' => number_format($totalMembersCount, 0, ',', '.'),
+                'raw' => $totalMembersCount,
                 'today' => '+'.number_format($todayNewMembers, 0, ',', '.').' member',
             ],
             'retention' => [
                 'value' => ($totalMembersWithOrders > 0 ? str_replace('.', ',', (string) $retentionRate) : '0').'%',
                 'detail' => $totalMembersWithOrders > 0
-                    ? "{$repeatMembersCount} of {$totalMembersWithOrders} "
+                    ? "{$repeatMembersCount} dari {$totalMembersWithOrders} member"
                     : 'Belum ada transaksi member',
             ],
         ];
@@ -255,11 +253,11 @@ class DashboardController extends Controller
             'availableItems' => MenuItem::query()->where('is_available', true)->count(),
             'totalItems' => MenuItem::query()->count(),
             'totalCategories' => MenuCategory::query()->count(),
-            'openVouchers' => Voucher::query()->openForClaims()->count(),
+            'openVouchers' => Voucher::query()->openForClaims()->withAvailableQuota()->count(),
             'totalTiers' => Tier::query()->count(),
             'totalMembers' => $totalMembersCount,
-            'todayOrders' => Order::query()->notVoided()->whereDate('created_at', today())->count(),
-            'todaySales' => (int) Order::query()->notVoided()->whereDate('created_at', today())->sum('total'),
+            'todayOrders' => $todayOrdersCount,
+            'todaySales' => $todaySalesAmount,
             'activeStaff' => User::query()->where('is_active', true)->count(),
             'settings' => LoyaltySetting::current(),
             'metrics' => $metrics,

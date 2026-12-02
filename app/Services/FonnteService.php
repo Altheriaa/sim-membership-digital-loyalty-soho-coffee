@@ -31,6 +31,8 @@ class FonnteService
         $token = config('services.fonnte.token');
 
         if (! $token) {
+            Log::error('Fonnte API token is not configured (FONNTE_TOKEN).');
+
             throw new RuntimeException('Token Fonnte belum dikonfigurasi di file .env (FONNTE_TOKEN).');
         }
 
@@ -43,7 +45,6 @@ class FonnteService
                 ])
                 ->connectTimeout(15)
                 ->timeout(25)
-                ->retry(2, 500, throw: false)
                 ->post('https://api.fonnte.com/send', [
                     'target' => $phone,
                     'message' => $message,

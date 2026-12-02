@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Support\PhoneNumber;
 use Database\Factories\MemberFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,6 +13,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Facades\Hash;
 
 #[Fillable(['name', 'phone', 'points_balance', 'lifetime_spend', 'security_pin'])]
+#[Hidden(['security_pin'])]
 class Member extends Authenticatable
 {
     /** @use HasFactory<MemberFactory> */
@@ -137,13 +139,16 @@ class Member extends Authenticatable
         }
 
         $normalized = PhoneNumber::normalize($search);
+        $escapeLike = static fn (string $term): string => '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term).'%';
+        $searchPattern = $escapeLike($search);
+        $normalizedPattern = $normalized !== '' ? $escapeLike($normalized) : null;
 
-        $query->where(function (Builder $builder) use ($search, $normalized): void {
-            $builder->where('name', 'like', "%{$search}%")
-                ->orWhere('phone', 'like', "%{$search}%");
+        $query->where(function (Builder $builder) use ($searchPattern, $normalizedPattern): void {
+            $builder->whereRaw("name like ? escape '!'", [$searchPattern])
+                ->orWhereRaw("phone like ? escape '!'", [$searchPattern]);
 
-            if ($normalized !== '') {
-                $builder->orWhere('phone', 'like', "%{$normalized}%");
+            if ($normalizedPattern !== null) {
+                $builder->orWhereRaw("phone like ? escape '!'", [$normalizedPattern]);
             }
         });
     }

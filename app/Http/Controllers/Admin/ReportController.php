@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PointTransaction;
 use App\PaymentMethod;
+use App\Role;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -74,8 +75,13 @@ class ReportController extends Controller
             ],
         };
 
+        $user = $request->user();
+        $isCashierScoped = $user->hasRole(Role::Cashier);
+
         // Query dasar seluruh transaksi dan transaksi sah (tidak di-void) dalam rentang tanggal
-        $allOrdersQuery = Order::query()->whereBetween('created_at', [$startDate, $endDate]);
+        $allOrdersQuery = Order::query()
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->when($isCashierScoped, fn ($query) => $query->where('cashier_id', $user->id));
         $validOrdersQuery = (clone $allOrdersQuery)->notVoided();
 
         // Ringkasan Finansial & Transaksi (hanya transaksi sah)
@@ -90,12 +96,15 @@ class ReportController extends Controller
         $averageOrderValue = $totalOrders > 0 ? (int) round($grossSales / $totalOrders) : 0;
         $totalPointsEarned = (int) (clone $validOrdersQuery)->sum('points_earned');
 
-        // Menu Paling Laris (Best Seller) hanya dari transaksi sah
+        // Menu Paling Laris (Best Seller) hanya dari transaksi sah; item yang sudah dihapus tetap dipisah per nama
         $bestSellersQuery = OrderItem::query()
             ->with('menuItem')
-            ->whereHas('order', fn ($q) => $q->notVoided()->whereBetween('created_at', [$startDate, $endDate]))
-            ->selectRaw('menu_item_id, max(name) as fallback_name, sum(quantity) as total_qty, sum(line_total) as total_sales')
-            ->groupBy('menu_item_id')
+            ->whereHas('order', fn ($q) => $q
+                ->notVoided()
+                ->whereBetween('created_at', [$startDate, $endDate])
+                ->when($isCashierScoped, fn ($orderQuery) => $orderQuery->where('cashier_id', $user->id)))
+            ->selectRaw("menu_item_id, CASE WHEN menu_item_id IS NULL THEN name ELSE '' END as deleted_name_group, max(name) as fallback_name, sum(quantity) as total_qty, sum(line_total) as total_sales")
+            ->groupByRaw("menu_item_id, CASE WHEN menu_item_id IS NULL THEN name ELSE '' END")
             ->orderByDesc('total_qty');
 
         $bestSellers = $paginate ? $bestSellersQuery->limit(10)->get() : $bestSellersQuery->get();
@@ -104,11 +113,18 @@ class ReportController extends Controller
         $cashierStats = Order::query()
             ->whereNull('orders.voided_at')
             ->whereBetween('orders.created_at', [$startDate, $endDate])
+            ->when($isCashierScoped, fn ($query) => $query->where('orders.cashier_id', $user->id))
             ->join('users', 'orders.cashier_id', '=', 'users.id')
             ->selectRaw('users.name as cashier_name, count(orders.id) as total_transactions, sum(orders.total) as total_sales')
             ->groupBy('users.id', 'users.name')
             ->orderByDesc('total_sales')
             ->get();
+
+        $pointTransactionsBase = PointTransaction::query()
+            ->with(['member', 'order.cashier'])
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->when($isCashierScoped, fn ($query) => $query->whereHas('order', fn ($orderQuery) => $orderQuery->where('cashier_id', $user->id)))
+            ->latest('id');
 
         // Daftar Transaksi Penjualan (Riwayat Struk, tetap menampilkan void dengan status jelas)
         if ($paginate) {
@@ -118,10 +134,7 @@ class ReportController extends Controller
                 ->paginate(15, ['*'], 'orders_page')
                 ->withQueryString();
 
-            $pointTransactions = PointTransaction::query()
-                ->with(['member', 'order.cashier'])
-                ->whereBetween('created_at', [$startDate, $endDate])
-                ->latest('id')
+            $pointTransactions = $pointTransactionsBase
                 ->paginate(15)
                 ->withQueryString();
         } else {
@@ -130,11 +143,7 @@ class ReportController extends Controller
                 ->latest('id')
                 ->get();
 
-            $pointTransactions = PointTransaction::query()
-                ->with(['member', 'order.cashier'])
-                ->whereBetween('created_at', [$startDate, $endDate])
-                ->latest('id')
-                ->get();
+            $pointTransactions = $pointTransactionsBase->get();
         }
 
         return [
@@ -142,6 +151,7 @@ class ReportController extends Controller
             'periodLabel' => $label,
             'startDate' => $startDate->format('Y-m-d'),
             'endDate' => $endDate->format('Y-m-d'),
+            'isCashierScoped' => $isCashierScoped,
             'totalOrders' => $totalOrders,
             'totalVoidedOrders' => $totalVoidedOrders,
             'grossSales' => $grossSales,

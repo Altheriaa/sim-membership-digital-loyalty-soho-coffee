@@ -145,17 +145,22 @@
                 @if ($order->points_redeemed > 0)
                     <div class="flex justify-between text-[#D8D6CF]">
                         <span>Poin Ditukar</span>
-                        <span class="font-mono font-bold tabular-nums">-{{ number_format($order->points_redeemed) }} poin</span>
+                        <span class="font-mono font-bold tabular-nums {{ $order->isVoided() ? 'line-through opacity-75' : '' }}">-{{ number_format($order->points_redeemed) }} poin</span>
                     </div>
                 @endif
                 <div class="mt-0.5 flex justify-between font-bold">
                     <span class="text-[#F5F4EF]">Poin Belanja Didapat</span>
-                    <span class="font-mono text-xs font-extrabold text-[#F5B60A] tabular-nums">+{{ number_format($order->points_earned) }} poin</span>
+                    <span class="font-mono text-xs font-extrabold tabular-nums {{ $order->isVoided() ? 'line-through text-[#D8D6CF]' : 'text-[#F5B60A]' }}">+{{ number_format($order->points_earned) }} poin</span>
                 </div>
                 <div class="mt-1 flex justify-between text-[10px] text-[#D8D6CF]">
-                    <span>Saldo Poin Setelahnya</span>
+                    <span>Saldo Poin Saat Transaksi</span>
                     <span class="font-mono font-semibold text-[#F5F4EF] tabular-nums">{{ number_format($order->member_points_after) }} poin</span>
                 </div>
+                @if ($order->isVoided())
+                    <p class="mt-2 rounded-md border border-[#F5F4EF]/20 bg-[#27241F] px-2.5 py-1.5 text-[10px] font-semibold text-[#F5B60A]">
+                        Transaksi dibatalkan. Mutasi poin dan voucer terkait telah dipulihkan ke akun Anda.
+                    </p>
+                @endif
 
                 <p class="mt-3 border-t border-[#F5F4EF]/15 pt-2.5 text-center text-[10px] text-[#D8D6CF]">
                     Terima kasih telah berkunjung ke {{ config('app.name') }}.

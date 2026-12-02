@@ -28,12 +28,17 @@ class LoyaltySetting extends Model
     }
 
     /**
-     * The single settings row, created with the defaults on first use. Locking
-     * inside a transaction keeps two orders on a fresh database from creating
-     * two settings rows.
+     * The single settings row, created with the defaults on first use. Reads avoid
+     * taking a write lock on every page load; locking runs only when seeding the first row.
      */
     public static function current(): self
     {
+        $existing = static::query()->first();
+
+        if ($existing !== null) {
+            return $existing;
+        }
+
         return DB::transaction(function (): self {
             $settings = static::query()->lockForUpdate()->first();
 

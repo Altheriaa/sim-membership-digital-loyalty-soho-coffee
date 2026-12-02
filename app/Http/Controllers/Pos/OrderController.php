@@ -10,10 +10,12 @@ use App\Models\MemberVoucher;
 use App\Models\MenuItem;
 use App\Models\Order;
 use App\PaymentMethod;
+use App\Role;
 use App\Support\Rupiah;
 use App\VoucherType;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
@@ -73,27 +75,33 @@ class OrderController extends Controller
 
                 if ($request->filled('voucher_id')) {
                     $memberVoucher = $this->lockedRedeemableVoucher($request, $member, $pinMismatch);
-                    $voucher = $memberVoucher->voucher;
 
-                    if ($voucher->type === VoucherType::FreeItem) {
-                        $matchingLine = $voucher->menu_item_id !== null
-                            ? $orderLines->firstWhere('menu_item_id', $voucher->menu_item_id)
+                    if ($memberVoucher->resolvedType() === VoucherType::FreeItem) {
+                        $freeMenuItemId = $memberVoucher->resolvedMenuItemId();
+                        $matchingLine = $freeMenuItemId !== null
+                            ? $orderLines->firstWhere('menu_item_id', $freeMenuItemId)
                             : null;
 
                         if ($matchingLine === null) {
                             throw ValidationException::withMessages([
-                                'voucher_id' => 'Voucer ini hanya berlaku jika menu '.($voucher->menuItem?->name ?? 'terkait').' ada di keranjang.',
+                                'voucher_id' => 'Voucer ini hanya berlaku jika menu '.($memberVoucher->resolvedMenuItemName() ?? 'terkait').' ada di keranjang.',
                             ]);
                         }
 
-                        $voucherDiscount = min($voucher->benefitAmount(), $matchingLine['unit_price'], $subtotal);
+                        $voucherDiscount = min($memberVoucher->resolvedBenefitAmount(), $matchingLine['unit_price'], $subtotal);
                     } else {
-                        $voucherDiscount = min($voucher->benefitAmount(), $subtotal);
+                        $voucherDiscount = min($memberVoucher->resolvedBenefitAmount(), $subtotal);
                     }
                 } elseif ($pointsToRedeem > 0) {
                     if ($member === null) {
                         throw ValidationException::withMessages([
                             'points_to_redeem' => 'Pilih member terlebih dahulu sebelum menukarkan poin.',
+                        ]);
+                    }
+
+                    if (! $member->hasPin()) {
+                        throw ValidationException::withMessages([
+                            'voucher_pin' => 'Member ini belum membuat PIN Keamanan. Minta member membuat PIN di menu PIN aplikasinya.',
                         ]);
                     }
 
@@ -232,10 +240,15 @@ class OrderController extends Controller
     }
 
     // Nampilin Nota Transaksi
-    public function show(Order $order): View
+    public function show(Request $request, Order $order): View
     {
+        abort_if(
+            $request->user()->hasRole(Role::Cashier) && $order->cashier_id !== $request->user()->id,
+            403,
+        );
+
         return view('pos.receipt', [
-            'order' => $order->load(['cashier', 'member', 'voidedBy', 'items' => fn ($query) => $query->orderBy('id')]),
+            'order' => $order->load(['cashier', 'member', 'voucher', 'voidedBy', 'items' => fn ($query) => $query->orderBy('id')]),
         ]);
     }
 
@@ -264,6 +277,12 @@ class OrderController extends Controller
                 'voucher_id' => $memberVoucher->order_id !== null
                     ? 'Voucer sudah pernah digunakan pada transaksi lain.'
                     : 'Voucer sudah kedaluwarsa. Hapus voucer dari keranjang.',
+            ]);
+        }
+
+        if (! $member->hasPin()) {
+            throw ValidationException::withMessages([
+                'voucher_pin' => 'Member ini belum membuat PIN Keamanan. Minta member membuat PIN di menu PIN aplikasinya.',
             ]);
         }
 

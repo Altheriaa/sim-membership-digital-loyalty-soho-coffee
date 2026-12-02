@@ -264,6 +264,8 @@ export default function posRegister(configId) {
 
             this.cart = [];
             this.cashReceived = '';
+            this.clearVoucher();
+            this.clearPoints();
             this.payErrors = [];
         },
 
@@ -299,6 +301,7 @@ export default function posRegister(configId) {
                 if (member) {
                     this.member = member;
                     this.clearVoucher();
+                    this.clearPoints();
                     this.memberStatus = 'found';
                 } else {
                     this.registerPhone = normalized;
@@ -336,6 +339,7 @@ export default function posRegister(configId) {
 
                 this.member = member;
                 this.clearVoucher();
+                this.clearPoints();
                 this.memberStatus = 'found';
                 this.registerName = '';
             } catch (error) {
@@ -354,7 +358,6 @@ export default function posRegister(configId) {
             this.registerError = '';
             this.registerName = '';
             this.phone = '';
-            this.clearVoucher();
             this.$nextTick(() => this.$refs.phoneInput?.focus());
         },
 
@@ -465,7 +468,9 @@ export default function posRegister(configId) {
                 return false;
             }
 
-            return this.paymentMethod !== 'cash' || (this.cashValue !== null && this.cashValue >= this.total);
+            return this.paymentMethod !== 'cash'
+                || this.total === 0
+                || (this.cashValue !== null && this.cashValue >= this.total);
         },
 
         async pay() {
@@ -500,21 +505,29 @@ export default function posRegister(configId) {
                         points_to_redeem: this.effectivePointsToRedeem,
                         voucher_pin: this.effectiveMemberPin(),
                         payment_method: this.paymentMethod,
-                        cash_received: this.paymentMethod === 'cash' ? this.cashValue : null,
+                        cash_received: this.paymentMethod === 'cash' ? (this.cashValue ?? 0) : null,
                     },
                     csrfToken: this.csrfToken,
                 });
 
                 window.location.assign(receiptUrl);
             } catch (error) {
-                const messages = Object.values(error.errors ?? {}).flat();
+                const errors = error.errors ?? {};
+                const messages = Object.values(errors).flat();
+                const hadVoucher = Boolean(this.voucher);
 
-                if (this.voucher && ('voucher_id' in (error.errors ?? {}) || 'voucher_pin' in (error.errors ?? {}))) {
+                if (hadVoucher && 'voucher_id' in errors) {
                     this.clearVoucher();
+                } else if (hadVoucher && 'voucher_pin' in errors) {
+                    const { pin: _discardedPin, ...preservedVoucher } = this.voucher;
+                    this.voucherInfo = preservedVoucher;
+                    this.voucher = null;
+                    this.voucherPin = '';
+                    this.voucherError = errors.voucher_pin?.[0] ?? '';
                 }
 
-                if ('points_to_redeem' in (error.errors ?? {}) || (!this.voucher && 'voucher_pin' in (error.errors ?? {}))) {
-                    this.pointError = error.errors?.points_to_redeem?.[0] ?? error.errors?.voucher_pin?.[0] ?? '';
+                if ('points_to_redeem' in errors || (!hadVoucher && 'voucher_pin' in errors)) {
+                    this.pointError = errors.points_to_redeem?.[0] ?? errors.voucher_pin?.[0] ?? '';
                 }
 
                 this.payErrors = messages.length > 0 ? [...new Set(messages)] : [error.message];

@@ -20,13 +20,15 @@ class VoucherRequest extends FormRequest
      */
     public function rules(): array
     {
+        $isEditing = $this->route('voucher') !== null;
+
         return [
             'name' => ['required', 'string', 'max:100'],
             'type' => ['required', Rule::enum(VoucherType::class)],
             'menu_item_id' => ['nullable', 'required_if:type,'.VoucherType::FreeItem->value, 'integer', Rule::exists('menu_items', 'id')],
             'discount_amount' => ['nullable', 'required_if:type,'.VoucherType::DiscountAmount->value, 'integer', 'min:1', 'max:100000000'],
             'points_cost' => ['required', 'integer', 'min:1', 'max:100000'],
-            'quota' => ['nullable', 'integer', 'min:1', 'max:1000000'],
+            'quota' => ['nullable', 'integer', $isEditing ? 'min:0' : 'min:1', 'max:1000000'],
             'valid_days' => ['required', 'integer', 'min:1', 'max:365'],
             'available_from' => ['nullable', 'date'],
             'available_until' => ['nullable', 'date', 'after_or_equal:available_from'],

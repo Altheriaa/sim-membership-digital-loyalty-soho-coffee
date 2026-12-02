@@ -127,16 +127,33 @@
                     </thead>
                     <tbody class="divide-y divide-border">
                         @foreach ($orders as $order)
-                            <tr class="hover:bg-accent/40">
-                                <td class="px-4 py-3 font-mono font-medium text-foreground">{{ $order->number }}</td>
+                            <tr class="hover:bg-accent/40 {{ $order->isVoided() ? 'bg-muted/30' : '' }}">
+                                <td class="px-4 py-3 font-mono font-medium text-foreground">
+                                    <a href="{{ route('pos.orders.show', ['order' => $order, 'from' => 'reports']) }}"
+                                        class="hover:underline">
+                                        {{ $order->number }}
+                                    </a>
+                                    @if ($order->isVoided())
+                                        <span class="mt-1 inline-flex items-center rounded border border-red-300 bg-red-100 px-1.5 py-0.5 font-sans text-[10px] font-bold text-red-900 dark:border-red-800 dark:bg-red-950/70 dark:text-red-200">
+                                            Dibatalkan
+                                        </span>
+                                        @if ($order->void_reason)
+                                            <span class="mt-0.5 block font-sans text-[11px] font-normal text-red-900 dark:text-red-200">
+                                                Alasan: {{ $order->void_reason }}
+                                            </span>
+                                        @endif
+                                    @endif
+                                </td>
                                 <td class="px-4 py-3 text-muted-foreground">
                                     {{ $order->created_at->translatedFormat('d M Y, H:i') }}</td>
                                 <td class="px-4 py-3 text-foreground">{{ $order->cashier->name }}</td>
                                 <td class="px-4 py-3 text-muted-foreground">{{ $order->payment_method->label() }}</td>
-                                <td class="px-4 py-3 text-right font-medium text-primary tabular-nums">
-                                    +{{ number_format($order->points_earned) }}</td>
-                                <td class="px-4 py-3 text-right font-semibold text-foreground tabular-nums">
-                                    {{ Rupiah::format($order->total) }}</td>
+                                <td class="px-4 py-3 text-right font-medium tabular-nums {{ $order->isVoided() ? 'line-through text-muted-foreground' : 'text-foreground' }}">
+                                    +{{ number_format($order->points_earned) }}
+                                </td>
+                                <td class="px-4 py-3 text-right font-semibold tabular-nums {{ $order->isVoided() ? 'line-through text-muted-foreground' : 'text-foreground' }}">
+                                    {{ Rupiah::format($order->total) }}
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>

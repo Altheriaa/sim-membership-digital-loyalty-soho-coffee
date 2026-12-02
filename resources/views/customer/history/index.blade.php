@@ -53,9 +53,18 @@
                             </div>
 
                             <div class="mt-3 flex items-center justify-between border-t border-border/70 pt-2.5 text-xs">
-                                <span class="font-mono text-[11px] font-bold text-foreground tabular-nums">
-                                    +{{ number_format($order->points_earned) }} poin
-                                </span>
+                                @if ($order->isVoided())
+                                    <span class="text-[11px] font-semibold text-red-900 dark:text-red-200">
+                                        Poin transaksi dibatalkan
+                                    </span>
+                                @else
+                                    <span class="font-mono text-[11px] font-bold text-foreground tabular-nums">
+                                        +{{ number_format($order->points_earned) }} poin
+                                        @if ($order->points_redeemed > 0)
+                                            <span class="font-normal text-muted-foreground">· -{{ number_format($order->points_redeemed) }} ditukar</span>
+                                        @endif
+                                    </span>
+                                @endif
                                 <a href="{{ route('customer.receipt', $order) }}"
                                     class="rounded-md px-1 py-0.5 font-bold text-foreground underline underline-offset-4 hover:text-muted-foreground {{ $focus }}">
                                     Buka E-Receipt &rsaquo;

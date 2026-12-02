@@ -10,6 +10,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -81,6 +82,25 @@ class PinController extends Controller
         /** @var Member $member */
         $member = Auth::guard('customer')->user();
 
+        if (
+            session()->has('reset_pin_otp')
+            && Carbon::now()->timestamp < (int) session('reset_pin_resend_at', 0)
+        ) {
+            return redirect()->route('customer.pin.reset.form')
+                ->with('status', 'Kode OTP reset baru saja dikirim. Periksa WhatsApp Anda.');
+        }
+
+        $cooldownKey = $this->resetCooldownKey($member->id);
+        $cooldownUntil = (int) Cache::get($cooldownKey, 0);
+
+        if (Carbon::now()->timestamp < $cooldownUntil) {
+            $secondsLeft = $cooldownUntil - Carbon::now()->timestamp;
+
+            return back()->withErrors([
+                'error' => "Mohon tunggu {$secondsLeft} detik lagi sebelum meminta kode OTP reset baru.",
+            ]);
+        }
+
         $otp = (string) random_int(1000, 9999);
         $expiresAt = Carbon::now()->addMinutes(5);
 
@@ -97,14 +117,18 @@ class PinController extends Controller
             ]);
 
             return back()->withErrors([
-                'error' => 'Gagal mengirim OTP WhatsApp ('.$e->getMessage().'). Silakan coba beberapa saat lagi.',
+                'error' => 'Gagal mengirim OTP WhatsApp saat ini. Silakan coba beberapa saat lagi.',
             ]);
         }
+
+        $resendAt = Carbon::now()->addSeconds(60)->timestamp;
+        Cache::put($cooldownKey, $resendAt, 60);
 
         session([
             'reset_pin_otp' => $otp,
             'reset_pin_expires' => $expiresAt->timestamp,
             'reset_pin_attempts' => 0,
+            'reset_pin_resend_at' => $resendAt,
         ]);
 
         return redirect()->route('customer.pin.reset.form');
@@ -144,7 +168,7 @@ class PinController extends Controller
         $expires = session('reset_pin_expires');
 
         if (! $storedCode || ! $expires || Carbon::now()->timestamp > $expires) {
-            session()->forget(['reset_pin_otp', 'reset_pin_expires', 'reset_pin_attempts']);
+            session()->forget(['reset_pin_otp', 'reset_pin_expires', 'reset_pin_attempts', 'reset_pin_resend_at']);
 
             return redirect()->route('customer.pin.show')->withErrors([
                 'error' => 'Sesi OTP reset telah kedaluwarsa. Silakan ajukan reset kembali.',
@@ -157,7 +181,7 @@ class PinController extends Controller
             $attempts++;
 
             if ($attempts >= 5) {
-                session()->forget(['reset_pin_otp', 'reset_pin_expires', 'reset_pin_attempts']);
+                session()->forget(['reset_pin_otp', 'reset_pin_expires', 'reset_pin_attempts', 'reset_pin_resend_at']);
 
                 return redirect()->route('customer.pin.show')->withErrors([
                     'error' => 'Terlalu banyak percobaan salah. Silakan ajukan reset PIN kembali.',
@@ -174,8 +198,15 @@ class PinController extends Controller
         }
 
         $member->setPin($request->input('pin'));
-        session()->forget(['reset_pin_otp', 'reset_pin_expires', 'reset_pin_attempts']);
+        RateLimiter::clear('pin-update:'.$member->id);
+        Cache::forget($this->resetCooldownKey($member->id));
+        session()->forget(['reset_pin_otp', 'reset_pin_expires', 'reset_pin_attempts', 'reset_pin_resend_at']);
 
         return redirect()->route('customer.pin.show')->with('status', 'PIN Keamanan berhasil direset dan diperbarui.');
+    }
+
+    private function resetCooldownKey(int $memberId): string
+    {
+        return 'customer-pin-reset-cooldown:'.$memberId;
     }
 }

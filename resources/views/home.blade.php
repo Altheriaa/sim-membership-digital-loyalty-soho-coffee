@@ -21,27 +21,6 @@
             'caption' => 'Tersedia panas atau dingin. Kopi Susu cocok buat yang suka manis-creamy, Americano dan Espresso buat yang suka kopi hitam.',
             'price' => 'Mulai Rp 18.000',
         ],
-        [
-            'tab' => '02 · Kedai',
-            'badge' => 'Suasana Kedai',
-            'title' => 'Tempat Duduk Buat Nugas atau Ngobrol',
-            'caption' => 'Meja cukup lega untuk buka laptop sendiri atau duduk bareng teman. Pesan di kasir, lalu pilih meja yang kosong.',
-            'price' => 'Buka Tiap Hari',
-        ],
-        [
-            'tab' => '03 · Non-Kopi',
-            'badge' => 'Non-Kopi',
-            'title' => 'Cokelat & Teh Lemon',
-            'caption' => 'Lagi tidak ingin minum kopi? Ada Cokelat yang bisa dipesan hangat atau es, serta Teh Lemon dingin.',
-            'price' => 'Mulai Rp 18.000',
-        ],
-        [
-            'tab' => '04 · Makanan',
-            'badge' => 'Makanan',
-            'title' => 'Roti Bakar',
-            'caption' => 'Dipanggang baru saat pesanan masuk di kasir. Pas buat pengganjal perut sambil ngopi.',
-            'price' => 'Rp 22.000',
-        ],
     ];
 @endphp
 
@@ -56,13 +35,12 @@
 </head>
 
 <body x-data="pointsEstimator(@js([
-        'items' => $menuItems,
-        'spendPerPoint' => $settings->spend_per_point,
-        'tiers' => $tiers->map(fn ($tier) => ['name' => $tier->name, 'multiplierHundredths' => $tier->multiplierHundredths()])->values(),
-        'checkPhoneUrl' => route('customer.check-phone'),
-        'slideCount' => count($slides),
-    ]))"
-    class="bg-background font-sans text-foreground antialiased selection:bg-primary/30">
+    'items' => $menuItems,
+    'spendPerPoint' => $settings->spend_per_point,
+    'tiers' => $tiers->map(fn($tier) => ['name' => $tier->name, 'multiplierHundredths' => $tier->multiplierHundredths()])->values(),
+    'checkPhoneUrl' => route('customer.check-phone'),
+    'slideCount' => count($slides),
+]))" class="bg-background font-sans text-foreground antialiased selection:bg-primary/30">
     <a href="#isi"
         class="sr-only z-50 rounded-md bg-foreground px-4 py-3 text-sm font-semibold text-background focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         Langsung ke isi halaman
@@ -72,7 +50,8 @@
     <header x-data="{ open: false }" x-on:keydown.escape.window="open = false"
         class="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-sm">
         <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-            <a href="{{ route('home') }}" class="flex min-h-11 shrink-0 items-center gap-2.5 rounded-md px-1 {{ $focus }}">
+            <a href="{{ route('home') }}"
+                class="flex min-h-11 shrink-0 items-center gap-2.5 rounded-md px-1 {{ $focus }}">
                 <img src="{{ asset('icons/logo-black.png') }}" alt="{{ config('app.name') }}"
                     class="size-8 shrink-0 object-contain dark:invert">
                 <span class="text-base font-extrabold tracking-tight whitespace-nowrap">{{ config('app.name') }}</span>
@@ -146,14 +125,17 @@
 
     <main id="isi">
         {{-- Cafe promotional hero paired with the interactive 4-slide coffee-house gallery slider. --}}
-        <section id="galeri" class="scroll-mt-20 mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-6 sm:pt-10 sm:pb-16 lg:px-8 lg:pt-12 lg:pb-24">
+        <section id="galeri"
+            class="scroll-mt-20 mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-6 sm:pt-10 sm:pb-16 lg:px-8 lg:pt-12 lg:pb-24">
             <div class="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
                 <div class="flex flex-col gap-6 lg:col-span-5">
-                    <h1 class="text-[clamp(2.15rem,5vw,3.75rem)] leading-[1.06] font-extrabold tracking-tight text-balance">
+                    <h1
+                        class="text-[clamp(2.15rem,5vw,3.75rem)] leading-[1.06] font-extrabold tracking-tight text-balance">
                         Good Foods, Good Mood.
                     </h1>
                     <p class="text-base leading-relaxed text-muted-foreground sm:text-lg">
-                        Ada Kopi Susu, Americano, Espresso, sampai Teh Lemon dan Roti Bakar buat teman duduk di kedai. Cek daftar harga terbaru di bawah sebelum Anda mampir.
+                        Ada Kopi Susu, Americano, Espresso, sampai Teh Lemon dan Roti Bakar buat teman duduk di kedai.
+                        Cek daftar harga terbaru di bawah sebelum Anda mampir.
                     </p>
 
                     <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -170,7 +152,9 @@
                     <div class="flex flex-col gap-2 rounded-lg border border-border bg-card p-4 text-sm">
                         <p class="font-bold text-foreground">Punya nomor WhatsApp? Sekalian kumpulkan poin.</p>
                         <p class="text-muted-foreground">
-                            Tiap belanja <span class="marker font-bold text-foreground">{{ $spendStep }}</span> di kasir dapat <span class="marker font-bold text-foreground">1 poin</span>. Poinnya bisa ditukar voucher potongan harga atau menu gratis.
+                            Tiap belanja <span class="marker font-bold text-foreground">{{ $spendStep }}</span> di kasir
+                            dapat <span class="marker font-bold text-foreground">1 poin</span>. Poinnya bisa ditukar
+                            voucher potongan harga atau menu gratis.
                         </p>
                         <div class="flex flex-wrap items-center gap-3 pt-1">
                             <a href="{{ route('guide') }}"
@@ -185,187 +169,70 @@
                     </div>
                 </div>
 
-                {{-- Interactive Gallery Slider with keyboard arrow support, swipe gesture, and slide selector tabs. --}}
-                <div class="lg:col-span-7"
-                    role="region" aria-roledescription="carousel" aria-label="Galeri Soho Coffee & Eatery"
-                    x-on:keydown.left.prevent="prevSlide()"
-                    x-on:keydown.right.prevent="nextSlide()"
-                    x-on:touchstart.passive="handleTouchStart($event)"
+                {{-- Interactive Gallery Slider with keyboard arrow support, swipe gesture, and slide selector tabs.
+                --}}
+                <div class="lg:col-span-7" role="region" aria-roledescription="carousel"
+                    aria-label="Galeri Soho Coffee & Eatery" x-on:keydown.left.prevent="prevSlide()"
+                    x-on:keydown.right.prevent="nextSlide()" x-on:touchstart.passive="handleTouchStart($event)"
                     x-on:touchend.passive="handleTouchEnd($event)">
-                    <div class="overflow-hidden rounded-xl border-2 border-foreground bg-foreground text-background shadow-lg dark:border-border dark:bg-card dark:text-card-foreground">
-                        {{-- Visual stage for the 4 slides: bespoke coffee-house SVG artwork so every slide has rich visual craft. --}}
+                    <div
+                        class="overflow-hidden rounded-xl border-2 border-foreground bg-foreground text-background shadow-lg dark:border-border dark:bg-card dark:text-card-foreground">
+                        {{-- Visual stage for the 4 slides: bespoke coffee-house SVG artwork so every slide has rich
+                        visual craft. --}}
                         <div class="relative aspect-[16/10] w-full bg-[#1F1D19] text-[#F5F4EF]">
                             {{-- Slide 0: Espresso & Kopi Susu --}}
-                            <div x-show="activeSlide === 0" class="absolute inset-0 flex flex-col justify-between p-6 sm:p-8">
-                                <svg viewBox="0 0 640 360" class="absolute inset-0 h-full w-full object-cover" aria-hidden="true">
-                                    <rect width="640" height="360" fill="#1F1D19" />
-                                    <circle cx="460" cy="180" r="145" fill="#2B2620" />
-                                    <circle cx="460" cy="180" r="105" fill="#382F24" />
-                                    {{-- Portafilter & Espresso Stream --}}
-                                    <rect x="330" y="36" width="150" height="22" rx="6" fill="#D8D6CF" />
-                                    <rect x="465" y="40" width="95" height="14" rx="7" fill="#8C5A2B" />
-                                    <path d="M375 58 L390 82 L420 82 L435 58 Z" fill="#AEAAA3" />
-                                    <path d="M398 82 Q400 125 398 158" stroke="#F5B60A" stroke-width="5" stroke-linecap="round" fill="none" />
-                                    <path d="M412 82 Q410 125 412 158" stroke="#F5B60A" stroke-width="5" stroke-linecap="round" fill="none" />
-                                    {{-- Espresso Ceramic Cup --}}
-                                    <path d="M345 155 H465 L452 248 Q448 268 425 268 H385 Q362 268 358 248 Z" fill="#F5F4EF" />
-                                    <path d="M462 172 H485 Q502 172 502 192 Q502 212 485 212 H457" stroke="#F5F4EF" stroke-width="12" fill="none" />
-                                    <rect x="352" y="162" width="106" height="14" rx="4" fill="#F5B60A" />
-                                    <rect x="325" y="268" width="160" height="14" rx="7" fill="#D8D6CF" />
-                                    {{-- Iced Kopi Susu Glass --}}
-                                    <path d="M185 95 H285 L273 268 H197 Z" fill="#E9E7E2" opacity="0.92" />
-                                    <path d="M192 145 H278 L272 262 H198 Z" fill="#C88A36" />
-                                    <path d="M190 120 H280 L276 168 H194 Z" fill="#6E4423" />
-                                    <rect x="210" y="128" width="22" height="22" rx="4" fill="#F5F4EF" opacity="0.75" />
-                                    <rect x="240" y="136" width="22" height="22" rx="4" fill="#F5F4EF" opacity="0.75" />
-                                    <line x1="252" y1="62" x2="225" y2="245" stroke="#1F1D19" stroke-width="7" stroke-linecap="round" />
-                                </svg>
-                                <div class="relative z-10 flex items-center justify-between">
-                                    <span class="rounded-md border border-[#F5F4EF]/30 bg-[#1F1D19]/85 px-3 py-1 text-xs font-bold text-[#F5B60A]">
+                            <div x-show="activeSlide === 0"
+                                class="absolute inset-0 flex flex-col justify-between p-6 sm:p-8">
+                                <img src="/asset/Landing Page.jpeg" class="w-full h-full absolute z-0" alt="">
+                                <div class="relative z-20 flex items-center jus between">
+                                    <span
+                                        class="rounded-md border border-[#000]/30 bg-[#1F1D19]/85 px-3 py-1 text-xs font-bold text-[#F5B60A]">
                                         {{ $slides[0]['badge'] }}
                                     </span>
-                                    <span class="rounded-md bg-[#F5B60A] px-3 py-1 text-xs font-extrabold text-[#1D1B16] tabular-nums">
+                                    <span
+                                        class="rounded-md bg-[#F5B60A] px-3 py-1 text-xs font-extrabold text-[#1D1B16] tabular-nums">
                                         {{ $slides[0]['price'] }}
                                     </span>
                                 </div>
-                                <div class="relative z-10 max-w-lg rounded-lg border border-[#F5F4EF]/15 bg-[#1F1D19]/90 p-4">
-                                    <h2 class="text-xl font-extrabold tracking-tight text-[#F5F4EF] sm:text-2xl">{{ $slides[0]['title'] }}</h2>
-                                    <p class="mt-1 text-xs leading-relaxed text-[#D8D6CF] sm:text-sm">{{ $slides[0]['caption'] }}</p>
-                                </div>
-                            </div>
-
-                            {{-- Slide 1: Suasana Kedai --}}
-                            <div x-cloak x-show="activeSlide === 1" class="absolute inset-0 flex flex-col justify-between p-6 sm:p-8">
-                                <svg viewBox="0 0 640 360" class="absolute inset-0 h-full w-full object-cover" aria-hidden="true">
-                                    <rect width="640" height="360" fill="#1F1D19" />
-                                    {{-- Warm Pendant Lamp Glow --}}
-                                    <polygon points="320,75 140,280 500,280" fill="#382F24" opacity="0.7" />
-                                    <line x1="320" y1="0" x2="320" y2="58" stroke="#D8D6CF" stroke-width="4" />
-                                    <path d="M275 78 Q320 38 365 78 Z" fill="#F5B60A" />
-                                    <circle cx="320" cy="80" r="10" fill="#FBFBF8" />
-                                    {{-- Cafe Wooden Table & Laptop + Coffee Cup --}}
-                                    <rect x="110" y="235" width="420" height="20" rx="6" fill="#8C5A2B" />
-                                    <rect x="160" y="255" width="18" height="105" fill="#5C3B1E" />
-                                    <rect x="462" y="255" width="18" height="105" fill="#5C3B1E" />
-                                    {{-- Open Laptop --}}
-                                    <polygon points="210,145 345,145 335,227 200,227" fill="#D8D6CF" />
-                                    <polygon points="218,153 337,153 329,219 210,219" fill="#1F1D19" />
-                                    <rect x="225" y="168" width="65" height="6" rx="3" fill="#F5B60A" />
-                                    <rect x="225" y="182" width="85" height="5" rx="2.5" fill="#AEAAA3" />
-                                    <rect x="225" y="194" width="50" height="5" rx="2.5" fill="#AEAAA3" />
-                                    <rect x="185" y="227" width="165" height="8" rx="4" fill="#AEAAA3" />
-                                    {{-- Steaming Mug on Table --}}
-                                    <rect x="395" y="185" width="52" height="50" rx="8" fill="#F5F4EF" />
-                                    <path d="M447 196 H460 Q470 196 470 208 Q470 220 460 220 H447" stroke="#F5F4EF" stroke-width="7" fill="none" />
-                                    <path d="M412 172 Q417 158 412 146" stroke="#F5B60A" stroke-width="3" stroke-linecap="round" fill="none" />
-                                    <path d="M428 172 Q433 158 428 146" stroke="#F5B60A" stroke-width="3" stroke-linecap="round" fill="none" />
-                                </svg>
-                                <div class="relative z-10 flex items-center justify-between">
-                                    <span class="rounded-md border border-[#F5F4EF]/30 bg-[#1F1D19]/85 px-3 py-1 text-xs font-bold text-[#F5B60A]">
-                                        {{ $slides[1]['badge'] }}
-                                    </span>
-                                    <span class="rounded-md bg-[#F5B60A] px-3 py-1 text-xs font-extrabold text-[#1D1B16]">
-                                        {{ $slides[1]['price'] }}
-                                    </span>
-                                </div>
-                                <div class="relative z-10 max-w-lg rounded-lg border border-[#F5F4EF]/15 bg-[#1F1D19]/90 p-4">
-                                    <h2 class="text-xl font-extrabold tracking-tight text-[#F5F4EF] sm:text-2xl">{{ $slides[1]['title'] }}</h2>
-                                    <p class="mt-1 text-xs leading-relaxed text-[#D8D6CF] sm:text-sm">{{ $slides[1]['caption'] }}</p>
-                                </div>
-                            </div>
-
-                            {{-- Slide 2: Non-Kopi Segar --}}
-                            <div x-cloak x-show="activeSlide === 2" class="absolute inset-0 flex flex-col justify-between p-6 sm:p-8">
-                                <svg viewBox="0 0 640 360" class="absolute inset-0 h-full w-full object-cover" aria-hidden="true">
-                                    <rect width="640" height="360" fill="#1F1D19" />
-                                    <circle cx="320" cy="175" r="140" fill="#2A241E" />
-                                    {{-- Iced Lemon Tea Glass with Citrus Slice --}}
-                                    <circle cx="295" cy="98" r="28" fill="#F5B60A" />
-                                    <circle cx="295" cy="98" r="21" fill="#FBFBF8" />
-                                    <circle cx="295" cy="98" r="16" fill="#F5B60A" />
-                                    <path d="M200 100 H290 L278 268 H212 Z" fill="#F5F4EF" opacity="0.9" />
-                                    <path d="M206 132 H284 L274 260 H216 Z" fill="#C87A1E" />
-                                    <rect x="222" y="142" width="20" height="20" rx="4" fill="#FBFBF8" opacity="0.8" />
-                                    <rect x="248" y="150" width="20" height="20" rx="4" fill="#FBFBF8" opacity="0.8" />
-                                    {{-- Rich Chocolate Glass --}}
-                                    <path d="M355 110 H450 L438 268 H367 Z" fill="#F5F4EF" opacity="0.9" />
-                                    <path d="M361 138 H444 L434 260 H371 Z" fill="#523018" />
-                                    <path d="M360 122 Q402 102 445 122 L444 142 H361 Z" fill="#E9E7E2" />
-                                    <rect x="392" y="114" width="22" height="8" rx="3" fill="#8C5A2B" />
-                                </svg>
-                                <div class="relative z-10 flex items-center justify-between">
-                                    <span class="rounded-md border border-[#F5F4EF]/30 bg-[#1F1D19]/85 px-3 py-1 text-xs font-bold text-[#F5B60A]">
-                                        {{ $slides[2]['badge'] }}
-                                    </span>
-                                    <span class="rounded-md bg-[#F5B60A] px-3 py-1 text-xs font-extrabold text-[#1D1B16] tabular-nums">
-                                        {{ $slides[2]['price'] }}
-                                    </span>
-                                </div>
-                                <div class="relative z-10 max-w-lg rounded-lg border border-[#F5F4EF]/15 bg-[#1F1D19]/90 p-4">
-                                    <h2 class="text-xl font-extrabold tracking-tight text-[#F5F4EF] sm:text-2xl">{{ $slides[2]['title'] }}</h2>
-                                    <p class="mt-1 text-xs leading-relaxed text-[#D8D6CF] sm:text-sm">{{ $slides[2]['caption'] }}</p>
-                                </div>
-                            </div>
-
-                            {{-- Slide 3: Roti Bakar Hangat --}}
-                            <div x-cloak x-show="activeSlide === 3" class="absolute inset-0 flex flex-col justify-between p-6 sm:p-8">
-                                <svg viewBox="0 0 640 360" class="absolute inset-0 h-full w-full object-cover" aria-hidden="true">
-                                    <rect width="640" height="360" fill="#1F1D19" />
-                                    <ellipse cx="320" cy="215" rx="195" ry="62" fill="#D8D6CF" />
-                                    <ellipse cx="320" cy="215" rx="165" ry="48" fill="#F5F4EF" />
-                                    {{-- Thick Grilled Toast Slices --}}
-                                    <rect x="205" y="135" width="135" height="82" rx="14" fill="#8C5A2B" />
-                                    <rect x="215" y="143" width="115" height="66" rx="10" fill="#E6B35A" />
-                                    <line x1="230" y1="155" x2="265" y2="195" stroke="#8C5A2B" stroke-width="5" stroke-linecap="round" />
-                                    <line x1="255" y1="155" x2="290" y2="195" stroke="#8C5A2B" stroke-width="5" stroke-linecap="round" />
-                                    <line x1="280" y1="155" x2="315" y2="195" stroke="#8C5A2B" stroke-width="5" stroke-linecap="round" />
-                                    <rect x="305" y="152" width="135" height="82" rx="14" fill="#75481F" />
-                                    <rect x="315" y="160" width="115" height="66" rx="10" fill="#F0C26B" />
-                                    <rect x="355" y="176" width="34" height="26" rx="5" fill="#F5B60A" />
-                                    <line x1="330" y1="172" x2="365" y2="212" stroke="#8C5A2B" stroke-width="5" stroke-linecap="round" />
-                                    <line x1="380" y1="172" x2="415" y2="212" stroke="#8C5A2B" stroke-width="5" stroke-linecap="round" />
-                                </svg>
-                                <div class="relative z-10 flex items-center justify-between">
-                                    <span class="rounded-md border border-[#F5F4EF]/30 bg-[#1F1D19]/85 px-3 py-1 text-xs font-bold text-[#F5B60A]">
-                                        {{ $slides[3]['badge'] }}
-                                    </span>
-                                    <span class="rounded-md bg-[#F5B60A] px-3 py-1 text-xs font-extrabold text-[#1D1B16] tabular-nums">
-                                        {{ $slides[3]['price'] }}
-                                    </span>
-                                </div>
-                                <div class="relative z-10 max-w-lg rounded-lg border border-[#F5F4EF]/15 bg-[#1F1D19]/90 p-4">
-                                    <h2 class="text-xl font-extrabold tracking-tight text-[#F5F4EF] sm:text-2xl">{{ $slides[3]['title'] }}</h2>
-                                    <p class="mt-1 text-xs leading-relaxed text-[#D8D6CF] sm:text-sm">{{ $slides[3]['caption'] }}</p>
+                                <div
+                                    class="relative z-10 max-w-lg rounded-lg border border-[#F5F4EF]/15 bg-[#1F1D19]/90 p-4">
+                                    <h2 class="text-xl font-extrabold tracking-tight text-[#F5F4EF] sm:text-2xl">
+                                        {{ $slides[0]['title'] }}
+                                    </h2>
+                                    <p class="mt-1 text-xs leading-relaxed text-[#D8D6CF] sm:text-sm">
+                                        {{ $slides[0]['caption'] }}
+                                    </p>
                                 </div>
                             </div>
                         </div>
 
-                        {{-- Slider Controls: Slide Tabs + Prev/Next Buttons (all >= 44px height) --}}
-                        <div class="flex flex-col justify-between gap-3 border-t border-background/20 bg-card p-3 text-card-foreground sm:flex-row sm:items-center sm:px-5 dark:border-border">
-                            <div role="tablist" aria-label="Pilih slide galeri" class="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
-                                @foreach ($slides as $index => $slide)
-                                    <button type="button" role="tab"
-                                        x-on:click="goToSlide({{ $index }})"
-                                        x-bind:aria-selected="(activeSlide === {{ $index }}).toString()"
-                                        class="inline-flex h-11 items-center justify-center rounded-md border border-input bg-background px-3 text-xs font-bold transition-colors hover:bg-accent aria-selected:border-foreground aria-selected:bg-foreground aria-selected:text-background {{ $focus }}">
-                                        {{ $slide['tab'] }}
+                        @if (count($slides) > 1)
+                            {{-- Slider Controls: Slide Tabs + Prev/Next Buttons (all >= 44px height) --}}
+                            <div
+                                class="flex flex-col justify-between gap-3 border-t border-background/20 bg-card p-3 text-card-foreground sm:flex-row sm:items-center sm:px-5 dark:border-border">
+                                <div role="tablist" aria-label="Pilih slide galeri"
+                                    class="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
+                                    @foreach ($slides as $index => $slide)
+                                        <button type="button" role="tab" x-on:click="goToSlide({{ $index }})"
+                                            x-bind:aria-selected="(activeSlide === {{ $index }}).toString()"
+                                            class="inline-flex h-11 items-center justify-center rounded-md border border-input bg-background px-3 text-xs font-bold transition-colors hover:bg-accent aria-selected:border-foreground aria-selected:bg-foreground aria-selected:text-background {{ $focus }}">
+                                            {{ $slide['tab'] }}
+                                        </button>
+                                    @endforeach
+                                </div>
+
+                                <div class="flex items-center justify-end gap-2">
+                                    <button type="button" x-on:click="prevSlide()" aria-label="Slide sebelumnya"
+                                        class="inline-flex h-11 items-center justify-center rounded-md border border-input bg-background px-3.5 text-xs font-bold transition-colors hover:bg-accent {{ $focus }}">
+                                        Sebelumnya
                                     </button>
-                                @endforeach
+                                    <button type="button" x-on:click="nextSlide()" aria-label="Slide berikutnya"
+                                        class="inline-flex h-11 items-center justify-center rounded-md border border-foreground bg-foreground px-3.5 text-xs font-bold text-background transition-colors hover:bg-foreground/85 {{ $focus }}">
+                                        Berikutnya
+                                    </button>
+                                </div>
                             </div>
-
-                            <div class="flex items-center justify-end gap-2">
-                                <button type="button" x-on:click="prevSlide()"
-                                    aria-label="Slide sebelumnya"
-                                    class="inline-flex h-11 items-center justify-center rounded-md border border-input bg-background px-3.5 text-xs font-bold transition-colors hover:bg-accent {{ $focus }}">
-                                    Sebelumnya
-                                </button>
-                                <button type="button" x-on:click="nextSlide()"
-                                    aria-label="Slide berikutnya"
-                                    class="inline-flex h-11 items-center justify-center rounded-md border border-foreground bg-foreground px-3.5 text-xs font-bold text-background transition-colors hover:bg-foreground/85 {{ $focus }}">
-                                    Berikutnya
-                                </button>
-                            </div>
-                        </div>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -377,19 +244,22 @@
                 <div class="flex flex-col gap-2 border-t-2 border-foreground pt-4">
                     <h2 class="text-lg font-extrabold tracking-tight">Pesan Langsung di Kasir</h2>
                     <p class="text-sm leading-relaxed text-muted-foreground">
-                        Pilih menu di kedai lalu sebutkan nomor WhatsApp Anda saat bayar supaya poin transaksi langsung tercatat.
+                        Pilih menu di kedai lalu sebutkan nomor WhatsApp Anda saat bayar supaya poin transaksi langsung
+                        tercatat.
                     </p>
                 </div>
                 <div class="flex flex-col gap-2 border-t-2 border-foreground pt-4">
                     <h2 class="text-lg font-extrabold tracking-tight">Harga Sesuai Kasir</h2>
                     <p class="text-sm leading-relaxed text-muted-foreground">
-                        Daftar menu di halaman ini terhubung langsung ke sistem kasir Soho. Jika ada menu yang sedang habis di kedai, daftar di bawah ikut menyesuaikan.
+                        Daftar menu di halaman ini terhubung langsung ke sistem kasir Soho. Jika ada menu yang sedang
+                        habis di kedai, daftar di bawah ikut menyesuaikan.
                     </p>
                 </div>
                 <div class="flex flex-col gap-2 border-t-2 border-foreground pt-4">
                     <h2 class="text-lg font-extrabold tracking-tight">Kartu Member di HP</h2>
                     <p class="text-sm leading-relaxed text-muted-foreground">
-                        Tidak perlu simpan kartu fisik. Cek saldo poin dan klaim kupon potongan harga langsung dari browser HP Anda.
+                        Tidak perlu simpan kartu fisik. Cek saldo poin dan klaim kupon potongan harga langsung dari
+                        browser HP Anda.
                     </p>
                 </div>
             </div>
@@ -399,18 +269,22 @@
         <section id="menu" class="scroll-mt-20 border-t border-border">
             <div class="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
                 <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-                    <h2 class="text-[clamp(1.75rem,3.6vw,2.75rem)] leading-tight font-extrabold tracking-tight">Daftar Menu & Harga</h2>
+                    <h2 class="text-[clamp(1.75rem,3.6vw,2.75rem)] leading-tight font-extrabold tracking-tight">Daftar
+                        Menu & Harga</h2>
                     <p class="max-w-md text-sm leading-relaxed text-muted-foreground">
                         Harga sesuai yang tertera di kasir Soho Coffee & Eatery.
                     </p>
                 </div>
 
                 @if ($categories->isEmpty())
-                    <p class="rounded-lg border border-dashed border-input bg-card p-6 leading-relaxed text-muted-foreground">
-                        Daftar menu belum diisi di sistem kasir. Begitu admin menambahkan menu, daftar harga akan tampil di sini.
+                    <p
+                        class="rounded-lg border border-dashed border-input bg-card p-6 leading-relaxed text-muted-foreground">
+                        Daftar menu belum diisi di sistem kasir. Begitu admin menambahkan menu, daftar harga akan tampil di
+                        sini.
                     </p>
-                @else   
-                    <div class="flex flex-col justify-between gap-4 rounded-lg border border-border bg-card p-4 sm:flex-row sm:items-center">
+                @else
+                    <div
+                        class="flex flex-col justify-between gap-4 rounded-lg border border-border bg-card p-4 sm:flex-row sm:items-center">
                         <div role="group" aria-label="Filter kategori menu" class="flex flex-wrap gap-2">
                             <button type="button" x-on:click="selectedCategory = 'all'"
                                 x-bind:aria-pressed="(selectedCategory === 'all').toString()"
@@ -428,8 +302,7 @@
 
                         <div class="w-full sm:w-64">
                             <label for="cari-menu" class="sr-only">Cari menu</label>
-                            <input id="cari-menu" type="search" x-model="search"
-                                placeholder="Cari nama menu..."
+                            <input id="cari-menu" type="search" x-model="search" placeholder="Cari nama menu..."
                                 class="h-11 w-full scroll-my-24 rounded-md border border-input bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground {{ $focus }}">
                         </div>
                     </div>
@@ -437,7 +310,8 @@
                     <div x-cloak x-show="visibleItemCount === 0" role="status"
                         class="flex flex-col items-start gap-3 rounded-lg border border-dashed border-input bg-card p-6">
                         <p class="text-sm leading-relaxed text-muted-foreground">
-                            Tidak ada menu yang cocok dengan kata kunci <strong class="text-foreground" x-text="search"></strong> pada kategori ini.
+                            Tidak ada menu yang cocok dengan kata kunci <strong class="text-foreground"
+                                x-text="search"></strong> pada kategori ini.
                         </p>
                         <button type="button" x-on:click="resetFilter()"
                             class="inline-flex h-11 items-center justify-center rounded-md border border-foreground bg-background px-4 text-sm font-semibold hover:bg-accent {{ $focus }}">
@@ -451,7 +325,7 @@
                                 @php
                                     $itemPoints = intdiv($item->price, $settings->spend_per_point);
                                 @endphp
-                                <article x-show="matchesItem({{ $category->id }}, @js($item->name))"
+                                <article x-show="isMenuVisible({{ $category->id }}, @js($item->name), {{ $loop->index }})"
                                     class="flex flex-col justify-between gap-4 rounded-lg border border-border bg-card p-5 text-card-foreground transition-colors hover:border-foreground">
                                     <div class="flex items-start justify-between gap-3">
                                         <div class="flex flex-col gap-1">
@@ -478,6 +352,13 @@
                             @endforeach
                         @endforeach
                     </div>
+
+                    <div x-cloak x-show="hasHiddenMenuItems && visibleItemCount > 0" class="flex justify-center">
+                        <button type="button" x-on:click="showAllMenu = true"
+                            class="inline-flex min-h-11 items-center justify-center rounded-md border border-foreground bg-background px-5 text-sm font-bold text-foreground transition-colors hover:bg-accent {{ $focus }}">
+                            Lihat semua menu ({{ $menuItems->count() }} menu)
+                        </button>
+                    </div>
                 @endif
             </div>
         </section>
@@ -487,8 +368,10 @@
             <div class="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
                 <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
                     <div class="flex flex-col gap-2">
-                        <h2 class="text-[clamp(1.75rem,3.6vw,2.75rem)] leading-tight font-extrabold tracking-tight">Voucher yang Bisa Ditukar Poin</h2>
-                        <p class="text-sm text-muted-foreground">Kumpulkan poin dari tiap transaksi di kasir, lalu tukarkan dengan kupon yang sedang aktif.</p>
+                        <h2 class="text-[clamp(1.75rem,3.6vw,2.75rem)] leading-tight font-extrabold tracking-tight">
+                            Voucher yang Bisa Ditukar Poin</h2>
+                        <p class="text-sm text-muted-foreground">Kumpulkan poin dari tiap transaksi di kasir, lalu
+                            tukarkan dengan kupon yang sedang aktif.</p>
                     </div>
                     <a href="{{ route('customer.rewards.index') }}"
                         class="inline-flex h-11 shrink-0 items-center justify-center rounded-md border border-foreground bg-primary px-5 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/85 dark:border-primary {{ $focus }}">
@@ -497,24 +380,31 @@
                 </div>
 
                 @if ($vouchers->isEmpty())
-                    <p class="rounded-lg border border-dashed border-input bg-card p-6 leading-relaxed text-muted-foreground">
-                        Belum ada promo voucher yang dibuka hari ini. Poin dari transaksi Anda tetap tersimpan dan bisa dipakai saat voucher baru tersedia.
+                    <p
+                        class="rounded-lg border border-dashed border-input bg-card p-6 leading-relaxed text-muted-foreground">
+                        Belum ada promo voucher yang dibuka hari ini. Poin dari transaksi Anda tetap tersimpan dan bisa
+                        dipakai saat voucher baru tersedia.
                     </p>
                 @else
                     <ul class="grid gap-5 md:grid-cols-2">
                         @foreach ($vouchers as $voucher)
-                            <li class="flex flex-col overflow-hidden rounded-lg border-2 border-foreground bg-card text-card-foreground sm:flex-row">
-                                <div class="flex flex-col items-center justify-center border-b-2 border-dashed border-foreground bg-foreground px-6 py-4 text-center text-background sm:w-40 sm:shrink-0 sm:border-r-2 sm:border-b-0">
+                            <li
+                                class="flex flex-col overflow-hidden rounded-lg border-2 border-foreground bg-card text-card-foreground sm:flex-row">
+                                <div
+                                    class="flex flex-col items-center justify-center border-b-2 border-dashed border-foreground bg-foreground px-6 py-4 text-center text-background sm:w-40 sm:shrink-0 sm:border-r-2 sm:border-b-0">
                                     <span class="text-xs font-semibold text-background/80">Tukar</span>
-                                    <span class="mt-0.5 text-3xl font-extrabold tabular-nums">{{ number_format($voucher->points_cost, 0, ',', '.') }}</span>
+                                    <span
+                                        class="mt-0.5 text-3xl font-extrabold tabular-nums">{{ number_format($voucher->points_cost, 0, ',', '.') }}</span>
                                     <span class="text-xs font-semibold">poin</span>
                                 </div>
                                 <div class="flex flex-1 flex-col justify-between gap-3 p-5">
                                     <div class="flex flex-col gap-1">
                                         <h3 class="text-xl font-extrabold tracking-tight">{{ $voucher->name }}</h3>
-                                        <p class="text-sm font-semibold text-muted-foreground">{{ $voucher->benefitLabel() }}</p>
+                                        <p class="text-sm font-semibold text-muted-foreground">{{ $voucher->benefitLabel() }}
+                                        </p>
                                     </div>
-                                    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
+                                    <div
+                                        class="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
                                         <span>Berlaku {{ $voucher->valid_days ?? 30 }} hari sejak klaim</span>
                                         @if ($voucher->quota === 0)
                                             <strong class="font-bold text-destructive">Kuota habis</strong>
@@ -531,13 +421,15 @@
                 @endif
 
                 {{-- Direct callout linking to the dedicated Guide & Points Calculator landing page (/petunjuk). --}}
-                <div class="flex flex-col items-start justify-between gap-6 rounded-xl border-2 border-foreground bg-card p-6 text-card-foreground sm:p-8 lg:flex-row lg:items-center">
+                <div
+                    class="flex flex-col items-start justify-between gap-6 rounded-xl border-2 border-foreground bg-card p-6 text-card-foreground sm:p-8 lg:flex-row lg:items-center">
                     <div class="flex max-w-2xl flex-col gap-2">
                         <h3 class="text-2xl font-extrabold tracking-tight">
                             Mau hitung dulu berapa poin dari pesanan Anda?
                         </h3>
                         <p class="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                            Di halaman petunjuk, Anda bisa coba simulasi struk pesanan dan cek apakah nomor WhatsApp Anda sudah terdaftar di kasir.
+                            Di halaman petunjuk, Anda bisa coba simulasi struk pesanan dan cek apakah nomor WhatsApp
+                            Anda sudah terdaftar di kasir.
                         </p>
                     </div>
                     <div class="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row">
@@ -556,18 +448,22 @@
 
         {{-- Location and PWA installation. --}}
         <section id="lokasi" class="scroll-mt-20 border-t border-border bg-card text-card-foreground">
-            <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 sm:gap-0 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+            <div
+                class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 sm:gap-0 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
                 <div class="flex flex-col items-start gap-3 sm:pr-8 lg:pr-14">
                     <h2 class="text-2xl font-extrabold tracking-tight sm:text-3xl">Lokasi Kedai</h2>
-                    <p class="leading-relaxed text-muted-foreground">Cek alamat lengkap dan petunjuk arah ke Soho Coffee & Eatery lewat Google Maps.</p>
+                    <p class="leading-relaxed text-muted-foreground">Cek alamat lengkap dan petunjuk arah ke Soho Coffee
+                        & Eatery lewat Google Maps.</p>
                     <a href="{{ config('app.location_url') }}" target="_blank" rel="noopener noreferrer"
                         class="mt-1 inline-flex min-h-12 items-center justify-center rounded-md border border-foreground bg-background px-5 py-2.5 text-base font-bold transition-colors hover:bg-accent {{ $focus }}">
                         Buka Google Maps<span class="sr-only"> (tab baru)</span>
                     </a>
                 </div>
-                <div class="flex flex-col items-start gap-3 border-t border-border pt-10 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-8 lg:pl-14">
+                <div
+                    class="flex flex-col items-start gap-3 border-t border-border pt-10 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-8 lg:pl-14">
                     <h2 class="text-2xl font-extrabold tracking-tight sm:text-3xl">Simpan di Layar Utama HP</h2>
-                    <p class="leading-relaxed text-muted-foreground">Tambahkan web Soho ke layar utama HP supaya Anda tidak perlu ketik ulang alamat web saat mau buka kartu member di kasir.</p>
+                    <p class="leading-relaxed text-muted-foreground">Tambahkan web Soho ke layar utama HP supaya Anda
+                        tidak perlu ketik ulang alamat web saat mau buka kartu member di kasir.</p>
                     <button type="button" x-show="$store.pwa?.canPrompt" x-on:click="$store.pwa.install()"
                         class="mt-1 inline-flex min-h-12 items-center justify-center rounded-md border border-foreground bg-background px-5 py-2.5 text-base font-bold transition-colors hover:bg-accent {{ $focus }}">
                         Pasang di HP
@@ -581,32 +477,38 @@
     </main>
 
     <footer class="border-t border-border">
-        <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <div
+            class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
             <p>&copy; {{ now()->year }} {{ config('app.name') }}</p>
             <div class="flex flex-wrap items-center gap-3">
                 <a href="{{ route('guide') }}"
-                    class="inline-flex min-h-11 items-center rounded-md px-2 font-medium underline underline-offset-4 hover:text-foreground {{ $focus }}">Petunjuk & Hitung Poin</a>
+                    class="inline-flex min-h-11 items-center rounded-md px-2 font-medium underline underline-offset-4 hover:text-foreground {{ $focus }}">Petunjuk
+                    & Hitung Poin</a>
                 <a href="{{ route('customer.login') }}"
-                    class="inline-flex min-h-11 items-center rounded-md px-2 font-medium underline underline-offset-4 hover:text-foreground {{ $focus }}">Masuk Member</a>
+                    class="inline-flex min-h-11 items-center rounded-md px-2 font-medium underline underline-offset-4 hover:text-foreground {{ $focus }}">Masuk
+                    Member</a>
                 <a href="{{ route('login') }}"
-                    class="inline-flex min-h-11 items-center rounded-md px-2 font-medium underline underline-offset-4 hover:text-foreground {{ $focus }}">Masuk Staf</a>
+                    class="inline-flex min-h-11 items-center rounded-md px-2 font-medium underline underline-offset-4 hover:text-foreground {{ $focus }}">Masuk
+                    Staf</a>
             </div>
         </div>
     </footer>
 
     <div x-cloak x-show="$store.pwa?.showIOSModal || $store.pwa?.showAndroidModal"
-        x-on:keydown.escape.window="$store.pwa.closeModals()"
-        role="dialog" aria-modal="true" aria-labelledby="judul-panduan-pasang-home"
+        x-on:keydown.escape.window="$store.pwa.closeModals()" role="dialog" aria-modal="true"
+        aria-labelledby="judul-panduan-pasang-home"
         class="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4">
         <div class="fixed inset-0" x-on:click="$store.pwa.closeModals()" aria-hidden="true"></div>
-        <div class="relative z-10 w-full max-w-md rounded-t-lg border border-border bg-card p-5 text-card-foreground sm:rounded-lg sm:p-6">
+        <div
+            class="relative z-10 w-full max-w-md rounded-t-lg border border-border bg-card p-5 text-card-foreground sm:rounded-lg sm:p-6">
             <div class="flex items-start justify-between gap-4 border-b border-border pb-4">
                 <div>
                     <h2 id="judul-panduan-pasang-home" class="text-lg font-extrabold tracking-tight"
                         x-text="$store.pwa?.showIOSModal ? 'Pasang di iPhone atau iPad' : 'Pasang di HP Android'">
                         Pasang aplikasi member
                     </h2>
-                    <p class="mt-0.5 text-sm text-muted-foreground">Tambahkan kartu member ke layar utama tanpa toko aplikasi.</p>
+                    <p class="mt-0.5 text-sm text-muted-foreground">Tambahkan kartu member ke layar utama tanpa toko
+                        aplikasi.</p>
                 </div>
                 <button type="button" x-on:click="$store.pwa.closeModals()"
                     class="inline-flex h-11 shrink-0 items-center justify-center rounded-md border border-input bg-background px-3 text-sm font-semibold hover:bg-accent {{ $focus }}">

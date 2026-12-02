@@ -82,6 +82,17 @@ class Voucher extends Model
             ->where(fn (Builder $query) => $query->whereNull('available_until')->orWhere('available_until', '>=', $today));
     }
 
+    /**
+     * Vouchers that still have remaining claim quota (or unlimited quota).
+     *
+     * @param  Builder<Voucher>  $query
+     */
+    #[Scope]
+    protected function withAvailableQuota(Builder $query): void
+    {
+        $query->where(fn (Builder $query) => $query->whereNull('quota')->orWhere('quota', '>', 0));
+    }
+
     public function isOpenForClaims(): bool
     {
         return $this->statusLabel() === 'Aktif';

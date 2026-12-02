@@ -27,11 +27,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('app')->name('customer.')->group(function () {
     Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
-    Route::get('/check-phone', [CustomerAuthController::class, 'checkPhone'])->name('check-phone');
-    Route::middleware('throttle:5,1')->post('/login', [CustomerAuthController::class, 'sendOtp'])->name('send-otp');
+    Route::middleware('throttle:customer-check-phone')->get('/check-phone', [CustomerAuthController::class, 'checkPhone'])->name('check-phone');
+    Route::middleware('throttle:customer-send-otp')->post('/login', [CustomerAuthController::class, 'sendOtp'])->name('send-otp');
     Route::get('/otp', [CustomerAuthController::class, 'showOtp'])->name('otp');
-    Route::middleware('throttle:10,1')->post('/otp', [CustomerAuthController::class, 'verifyOtp'])->name('verify-otp');
-    Route::middleware('throttle:5,1')->post('/resend-otp', [CustomerAuthController::class, 'resendOtp'])->name('resend-otp');
+    Route::middleware('throttle:customer-verify-otp')->post('/otp', [CustomerAuthController::class, 'verifyOtp'])->name('verify-otp');
+    Route::middleware('throttle:customer-resend-otp')->post('/resend-otp', [CustomerAuthController::class, 'resendOtp'])->name('resend-otp');
 
     Route::middleware('auth:customer')->group(function () {
         Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('logout');
@@ -48,9 +48,9 @@ Route::prefix('app')->name('customer.')->group(function () {
 
         Route::get('/pin', [CustomerPinController::class, 'show'])->name('pin.show');
         Route::post('/pin', [CustomerPinController::class, 'update'])->name('pin.update');
-        Route::middleware('throttle:5,1')->post('/pin/reset', [CustomerPinController::class, 'requestReset'])->name('pin.reset.request');
+        Route::middleware('throttle:customer-pin-reset-request')->post('/pin/reset', [CustomerPinController::class, 'requestReset'])->name('pin.reset.request');
         Route::get('/pin/reset', [CustomerPinController::class, 'showResetForm'])->name('pin.reset.form');
-        Route::middleware('throttle:10,1')->post('/pin/reset/confirm', [CustomerPinController::class, 'processReset'])->name('pin.reset.confirm');
+        Route::middleware('throttle:customer-pin-reset-confirm')->post('/pin/reset/confirm', [CustomerPinController::class, 'processReset'])->name('pin.reset.confirm');
     });
 });
 

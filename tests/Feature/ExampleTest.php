@@ -24,7 +24,7 @@ test('the promotional home page shows available menu items, active voucher promo
     $response = $this->get(route('home'));
 
     $response->assertOk()
-        ->assertSeeText('Ngopi dulu di Soho.')
+        ->assertSeeText('Good Foods, Good Mood.')
         ->assertSeeText('Espresso, Americano, & Kopi Susu')
         ->assertSeeText('Rp 15.000')
         ->assertSeeText('Signature Espresso')
@@ -67,7 +67,7 @@ test('both landing pages point signed-in members directly to their digital membe
     $this->actingAs($member, 'customer')
         ->get(route('home'))
         ->assertOk()
-        ->assertSeeText('Kartu Saya')
+        ->assertSeeText('Member Saya')
         ->assertDontSeeText('Masuk / Daftar Member');
 
     $this->actingAs($member, 'customer')

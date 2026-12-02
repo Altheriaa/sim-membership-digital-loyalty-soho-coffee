@@ -2,7 +2,8 @@
 @use('App\Support\Rupiah')
 
 @php
-    $canVoid = auth()->user()->hasRole(Role::Admin);
+    $isAdmin = auth()->user()->hasRole(Role::Admin);
+    $canVoid = $isAdmin;
 @endphp
 
 <x-layouts.admin title="Laporan Penjualan & Pembukuan">
@@ -68,8 +69,15 @@
     </div>
 
     <!-- Judul Rentang Aktif (Tampak saat cetak) -->
-    <div class="flex items-baseline justify-between border-b border-border pb-2">
-        <h2 class="font-serif text-lg font-medium">Periode: {{ $periodLabel }}</h2>
+    <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-2">
+        <div class="flex flex-wrap items-center gap-2">
+            <h2 class="font-serif text-lg font-medium">Periode: {{ $periodLabel }}</h2>
+            @if ($isCashierScoped ?? false)
+                <span class="rounded-md bg-secondary px-2 py-0.5 text-[11px] font-medium text-secondary-foreground">
+                    Khusus transaksi Anda
+                </span>
+            @endif
+        </div>
         <span class="text-xs text-muted-foreground tabular-nums">{{ Carbon\Carbon::parse($startDate)->format('d M Y') }} - {{ Carbon\Carbon::parse($endDate)->format('d M Y') }}</span>
     </div>
 
@@ -424,9 +432,13 @@
                                 <td class="px-4 py-3 text-muted-foreground">{{ $pt->created_at->translatedFormat('d M Y, H:i') }}</td>
                                 <td class="px-4 py-3 font-medium text-foreground">
                                     @if ($pt->member)
-                                        <a href="{{ route('admin.members.show', $pt->member) }}" class="hover:underline">
-                                            {{ $pt->member->name }}
-                                        </a>
+                                        @if ($isAdmin)
+                                            <a href="{{ route('admin.members.show', $pt->member) }}" class="hover:underline">
+                                                {{ $pt->member->name }}
+                                            </a>
+                                        @else
+                                            <span>{{ $pt->member->name }}</span>
+                                        @endif
                                         <span class="block text-[11px] text-muted-foreground tabular-nums">{{ $pt->member->displayPhone() }}</span>
                                     @else
                                         <span class="text-muted-foreground">Member dihapus</span>
