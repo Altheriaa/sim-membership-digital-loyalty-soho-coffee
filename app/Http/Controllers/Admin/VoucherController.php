@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\IndexVouchersRequest;
 use App\Http\Requests\VoucherRequest;
 use App\Models\MenuItem;
 use App\Models\Voucher;
@@ -12,14 +13,20 @@ use Illuminate\Http\RedirectResponse;
 
 class VoucherController extends Controller
 {
-    public function index(): View
+    public function index(IndexVouchersRequest $request): View
     {
+        $search = $request->search();
+
         return view('admin.vouchers.index', [
             'vouchers' => Voucher::query()
                 ->with('menuItem:id,name')
+                ->matching($search)
                 ->latest()
                 ->latest('id')
-                ->paginate(15),
+                ->paginate(15)
+                ->withQueryString(),
+            'totalVouchers' => Voucher::query()->count(),
+            'search' => $search,
         ]);
     }
 

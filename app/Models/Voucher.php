@@ -99,6 +99,26 @@ class Voucher extends Model
     }
 
     /**
+     * Match a term against the voucher name or its free menu item name, treating %, _ and ! literally.
+     *
+     * @param  Builder<Voucher>  $query
+     */
+    #[Scope]
+    protected function matching(Builder $query, ?string $term): void
+    {
+        $query->when($term, function (Builder $query, string $term): void {
+            $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term).'%';
+
+            $query->where(function (Builder $query) use ($pattern): void {
+                $query->whereRaw("name like ? escape '!'", [$pattern])
+                    ->orWhereHas('menuItem', function (Builder $query) use ($pattern): void {
+                        $query->whereRaw("name like ? escape '!'", [$pattern]);
+                    });
+            });
+        });
+    }
+
+    /**
      * The state a person reads in the voucher list.
      */
     public function statusLabel(): string

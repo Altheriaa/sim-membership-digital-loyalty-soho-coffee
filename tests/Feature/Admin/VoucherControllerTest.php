@@ -37,6 +37,44 @@ test('voucher index does not list deleted vouchers', function () {
         ->assertDontSeeText('Sudah Dihapus');
 });
 
+test('voucher index searches voucher names and free menu items literally', function () {
+    signInAsAdmin();
+    $kopi = MenuItem::factory()->create(['name' => 'Kopi Susu Gula Aren']);
+    Voucher::factory()->freeItem($kopi)->create(['name' => 'Gratis Minuman Pagi']);
+    Voucher::factory()->create(['name' => 'Diskon 50% Weekend', 'discount_amount' => 15000]);
+    Voucher::factory()->create(['name' => 'Potongan Biasa', 'discount_amount' => 10000]);
+
+    $this->get(route('admin.vouchers.index', ['search' => 'Gula Aren']))
+        ->assertOk()
+        ->assertSeeText('Gratis Minuman Pagi')
+        ->assertSeeText('Reset')
+        ->assertDontSeeText('Potongan Biasa');
+
+    $this->get(route('admin.vouchers.index', ['search' => '%']))
+        ->assertOk()
+        ->assertSeeText('Diskon 50% Weekend')
+        ->assertDontSeeText('Potongan Biasa')
+        ->assertDontSeeText('Gratis Minuman Pagi');
+});
+
+test('voucher index names the search term when nothing matches and preserves query string on pagination', function () {
+    signInAsAdmin();
+    Voucher::factory()->count(16)->sequence(fn ($sequence) => [
+        'name' => sprintf('Promo Kopi %02d', $sequence->index + 1),
+    ])->create();
+    Voucher::factory()->create(['name' => 'Promo Teh']);
+
+    $this->get(route('admin.vouchers.index', ['search' => 'zzz']))
+        ->assertOk()
+        ->assertSeeText('Tidak ada voucer yang cocok dengan “zzz”')
+        ->assertSeeText('Hapus pencarian');
+
+    $this->get(route('admin.vouchers.index', ['search' => 'Promo Kopi', 'page' => 2]))
+        ->assertOk()
+        ->assertDontSeeText('Promo Teh')
+        ->assertSee('search=Promo%20Kopi', false);
+});
+
 test('admin creates a free item voucher', function () {
     signInAsAdmin();
     $item = MenuItem::factory()->create();
