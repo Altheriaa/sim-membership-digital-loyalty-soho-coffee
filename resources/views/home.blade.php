@@ -4,8 +4,7 @@
     $focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
     $focusOnDark = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background';
     $navLinks = [
-        '#galeri' => 'Galeri',
-        '#menu' => 'Menu',
+        '#suasana' => 'Galeri',
         '#promo' => 'Promo',
         '#lokasi' => 'Lokasi',
     ];
@@ -30,12 +29,12 @@
 <head>
     <x-head title="Menu & Promo" />
     @push('styles')
-        <meta name="description" content="Daftar menu, harga, dan promo voucher member di {{ config('app.name') }}.">
+        <meta name="description" content="Galeri suasana kedai dan promo voucher member di {{ config('app.name') }}.">
     @endpush
 </head>
 
 <body x-data="pointsEstimator(@js([
-    'items' => $menuItems,
+    'items' => [],
     'spendPerPoint' => $settings->spend_per_point,
     'tiers' => $tiers->map(fn($tier) => ['name' => $tier->name, 'multiplierHundredths' => $tier->multiplierHundredths()])->values(),
     'checkPhoneUrl' => route('customer.check-phone'),
@@ -135,13 +134,13 @@
                     </h1>
                     <p class="text-base leading-relaxed text-muted-foreground sm:text-lg">
                         Ada Kopi Susu, Americano, Espresso, sampai Teh Lemon dan Roti Bakar buat teman duduk di kedai.
-                        Cek daftar harga terbaru di bawah sebelum Anda mampir.
+                        Lihat suasana kedainya di bawah sebelum Anda mampir.
                     </p>
 
                     <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                        <a href="#menu"
+                        <a href="#suasana"
                             class="inline-flex min-h-12 items-center justify-center rounded-md border border-foreground bg-primary px-6 py-2.5 text-base font-extrabold text-primary-foreground transition-colors hover:bg-primary/85 dark:border-primary {{ $focus }}">
-                            Lihat Daftar Menu
+                            Lihat Suasana Kedai
                         </a>
                         <a href="{{ config('app.location_url') }}" target="_blank" rel="noopener noreferrer"
                             class="inline-flex min-h-12 items-center justify-center rounded-md border border-foreground bg-background px-5 py-2.5 text-base font-bold transition-colors hover:bg-accent {{ $focus }}">
@@ -176,33 +175,12 @@
                     x-on:keydown.right.prevent="nextSlide()" x-on:touchstart.passive="handleTouchStart($event)"
                     x-on:touchend.passive="handleTouchEnd($event)">
                     <div
-                        class="overflow-hidden rounded-xl border-2 border-foreground bg-foreground text-background shadow-lg dark:border-border dark:bg-card dark:text-card-foreground">
-                        {{-- Visual stage for the 4 slides: bespoke coffee-house SVG artwork so every slide has rich
-                        visual craft. --}}
-                        <div class="relative aspect-[16/10] w-full bg-[#1F1D19] text-[#F5F4EF]">
-                            {{-- Slide 0: Espresso & Kopi Susu --}}
-                            <div x-show="activeSlide === 0"
-                                class="absolute inset-0 flex flex-col justify-between p-6 sm:p-8">
-                                <img src="/asset/Landing Page.jpeg" class="w-full h-full absolute z-0" alt="">
-                                <div class="relative z-20 flex items-center jus between">
-                                    <span
-                                        class="rounded-md border border-[#000]/30 bg-[#1F1D19]/85 px-3 py-1 text-xs font-bold text-[#F5B60A]">
-                                        {{ $slides[0]['badge'] }}
-                                    </span>
-                                    <span
-                                        class="rounded-md bg-[#F5B60A] px-3 py-1 text-xs font-extrabold text-[#1D1B16] tabular-nums">
-                                        {{ $slides[0]['price'] }}
-                                    </span>
-                                </div>
-                                <div
-                                    class="relative z-10 max-w-lg rounded-lg border border-[#F5F4EF]/15 bg-[#1F1D19]/90 p-4">
-                                    <h2 class="text-xl font-extrabold tracking-tight text-[#F5F4EF] sm:text-2xl">
-                                        {{ $slides[0]['title'] }}
-                                    </h2>
-                                    <p class="mt-1 text-xs leading-relaxed text-[#D8D6CF] sm:text-sm">
-                                        {{ $slides[0]['caption'] }}
-                                    </p>
-                                </div>
+                        class="mx-auto w-full max-w-lg overflow-hidden rounded-xl border-2 border-primary bg-card text-card-foreground shadow-xs lg:mr-0 lg:ml-auto dark:border-primary/80">
+                        <div class="relative aspect-square w-full">
+                            <div x-show="activeSlide === 0" class="absolute inset-0">
+                                <img src="{{ asset('asset/Landing Page.jpeg') }}"
+                                    alt="Soho Coffee & Eatery Coffee Time"
+                                    class="h-full w-full object-cover object-center">
                             </div>
                         </div>
 
@@ -251,8 +229,10 @@
                 <div class="flex flex-col gap-2 border-t-2 border-foreground pt-4">
                     <h2 class="text-lg font-extrabold tracking-tight">Harga Sesuai Kasir</h2>
                     <p class="text-sm leading-relaxed text-muted-foreground">
-                        Daftar menu di halaman ini terhubung langsung ke sistem kasir Soho. Jika ada menu yang sedang
-                        habis di kedai, daftar di bawah ikut menyesuaikan.
+                        Daftar menu dan harga ada di halaman
+                        <a href="{{ route('guide') }}"
+                            class="rounded-sm font-semibold text-foreground underline underline-offset-4 {{ $focus }}">Petunjuk
+                            Member</a>, terhubung langsung ke sistem kasir Soho. Menu yang sedang habis tidak ditampilkan.
                     </p>
                 </div>
                 <div class="flex flex-col gap-2 border-t-2 border-foreground pt-4">
@@ -265,101 +245,47 @@
             </div>
         </section>
 
-        {{-- Cafe menu showcase: category filter tabs, search input, and menu cards. --}}
-        <section id="menu" class="scroll-mt-20 border-t border-border">
-            <div class="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-                <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-                    <h2 class="text-[clamp(1.75rem,3.6vw,2.75rem)] leading-tight font-extrabold tracking-tight">Daftar
-                        Menu & Harga</h2>
-                    <p class="max-w-md text-sm leading-relaxed text-muted-foreground">
-                        Harga sesuai yang tertera di kasir Soho Coffee & Eatery.
-                    </p>
+        {{-- Photo carousel fed by public/asset/galeri; swipe or scroll natively, buttons move one view. --}}
+        <section id="suasana" class="scroll-mt-20 border-t border-border">
+            <div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20"
+                x-data="{
+                    slide(direction) {
+                        const track = this.$refs.track;
+                        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                        track.scrollBy({ left: direction * track.clientWidth, behavior: reduceMotion ? 'auto' : 'smooth' });
+                    },
+                }">
+                <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                    <h2 class="text-[clamp(1.75rem,3.6vw,2.75rem)] leading-tight font-extrabold tracking-tight">
+                        Suasana Soho Coffee</h2>
+
+                    @if (count($galleryPhotos) > 1)
+                        <div class="flex items-center gap-2">
+                            <button type="button" x-on:click="slide(-1)" aria-label="Foto sebelumnya"
+                                class="inline-flex h-11 items-center justify-center rounded-md border border-input bg-background px-3.5 text-xs font-bold transition-colors hover:bg-accent {{ $focus }}">
+                                Sebelumnya
+                            </button>
+                            <button type="button" x-on:click="slide(1)" aria-label="Foto berikutnya"
+                                class="inline-flex h-11 items-center justify-center rounded-md border border-foreground bg-foreground px-3.5 text-xs font-bold text-background transition-colors hover:bg-foreground/85 {{ $focus }}">
+                                Berikutnya
+                            </button>
+                        </div>
+                    @endif
                 </div>
 
-                @if ($categories->isEmpty())
-                    <p
-                        class="rounded-lg border border-dashed border-input bg-card p-6 leading-relaxed text-muted-foreground">
-                        Daftar menu belum diisi di sistem kasir. Begitu admin menambahkan menu, daftar harga akan tampil di
-                        sini.
-                    </p>
-                @else
-                    <div
-                        class="flex flex-col justify-between gap-4 rounded-lg border border-border bg-card p-4 sm:flex-row sm:items-center">
-                        <div role="group" aria-label="Filter kategori menu" class="flex flex-wrap gap-2">
-                            <button type="button" x-on:click="selectedCategory = 'all'"
-                                x-bind:aria-pressed="(selectedCategory === 'all').toString()"
-                                class="inline-flex h-11 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-bold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background {{ $focus }}">
-                                Semua ({{ $menuItems->count() }})
-                            </button>
-                            @foreach ($categories as $category)
-                                <button type="button" x-on:click="selectedCategory = {{ $category->id }}"
-                                    x-bind:aria-pressed="(selectedCategory === {{ $category->id }}).toString()"
-                                    class="inline-flex h-11 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-bold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background {{ $focus }}">
-                                    {{ $category->name }} ({{ $category->items->count() }})
-                                </button>
-                            @endforeach
-                        </div>
-
-                        <div class="w-full sm:w-64">
-                            <label for="cari-menu" class="sr-only">Cari menu</label>
-                            <input id="cari-menu" type="search" x-model="search" placeholder="Cari nama menu..."
-                                class="h-11 w-full scroll-my-24 rounded-md border border-input bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground {{ $focus }}">
-                        </div>
-                    </div>
-
-                    <div x-cloak x-show="visibleItemCount === 0" role="status"
-                        class="flex flex-col items-start gap-3 rounded-lg border border-dashed border-input bg-card p-6">
-                        <p class="text-sm leading-relaxed text-muted-foreground">
-                            Tidak ada menu yang cocok dengan kata kunci <strong class="text-foreground"
-                                x-text="search"></strong> pada kategori ini.
-                        </p>
-                        <button type="button" x-on:click="resetFilter()"
-                            class="inline-flex h-11 items-center justify-center rounded-md border border-foreground bg-background px-4 text-sm font-semibold hover:bg-accent {{ $focus }}">
-                            Tampilkan semua menu
-                        </button>
-                    </div>
-
-                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" x-show="visibleItemCount > 0">
-                        @foreach ($categories as $category)
-                            @foreach ($category->items as $item)
-                                @php
-                                    $itemPoints = intdiv($item->price, $settings->spend_per_point);
-                                @endphp
-                                <article x-show="isMenuVisible({{ $category->id }}, @js($item->name), {{ $loop->index }})"
-                                    class="flex flex-col justify-between gap-4 rounded-lg border border-border bg-card p-5 text-card-foreground transition-colors hover:border-foreground">
-                                    <div class="flex items-start justify-between gap-3">
-                                        <div class="flex flex-col gap-1">
-                                            <span class="text-xs font-semibold text-muted-foreground">{{ $category->name }}</span>
-                                            <h3 class="text-xl font-extrabold tracking-tight">{{ $item->name }}</h3>
-                                        </div>
-                                        @if ($item->image_url)
-                                            <img src="{{ $item->image_url }}" alt="{{ $item->name }}"
-                                                class="size-16 shrink-0 rounded-md border border-border object-cover">
-                                        @endif
-                                    </div>
-
-                                    <div class="flex items-baseline justify-between border-t border-dashed border-input pt-3">
-                                        <span class="text-xl font-extrabold tabular-nums">{{ Rupiah::format($item->price) }}</span>
-                                        <span class="text-xs font-semibold text-muted-foreground">
-                                            @if ($itemPoints > 0)
-                                                +{{ $itemPoints }} poin member
-                                            @else
-                                                Dapat poin member
-                                            @endif
-                                        </span>
-                                    </div>
-                                </article>
-                            @endforeach
-                        @endforeach
-                    </div>
-
-                    <div x-cloak x-show="hasHiddenMenuItems && visibleItemCount > 0" class="flex justify-center">
-                        <button type="button" x-on:click="showAllMenu = true"
-                            class="inline-flex min-h-11 items-center justify-center rounded-md border border-foreground bg-background px-5 text-sm font-bold text-foreground transition-colors hover:bg-accent {{ $focus }}">
-                            Lihat semua menu ({{ $menuItems->count() }} menu)
-                        </button>
-                    </div>
-                @endif
+                <div x-ref="track" role="region" aria-roledescription="carousel" aria-label="Foto suasana Soho Coffee"
+                    tabindex="0"
+                    class="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:thin] {{ $focus }}">
+                    @foreach ($galleryPhotos as $photo)
+                        <figure class="w-[85%] shrink-0 snap-start sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)]">
+                            <div
+                                class="aspect-[4/3] overflow-hidden rounded-lg border-2 border-primary bg-card shadow-xs dark:border-primary/80">
+                                <img src="{{ $photo['url'] }}" alt="{{ $photo['alt'] }}" loading="lazy"
+                                    class="h-full w-full object-cover object-center">
+                            </div>
+                        </figure>
+                    @endforeach
+                </div>
             </div>
         </section>
 

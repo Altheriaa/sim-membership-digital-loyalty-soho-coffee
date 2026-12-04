@@ -7,7 +7,7 @@ use App\Models\MenuItem;
 use App\Models\Tier;
 use App\Models\Voucher;
 
-test('the promotional home page shows available menu items, active voucher promos, and links to the guide page', function () {
+test('the promotional home page shows the gallery and active voucher promos without the menu list, and links to the guide page', function () {
     LoyaltySetting::create([
         'spend_per_point' => 15000,
         'point_value' => 1000,
@@ -25,11 +25,10 @@ test('the promotional home page shows available menu items, active voucher promo
 
     $response->assertOk()
         ->assertSeeText('Good Foods, Good Mood.')
-        ->assertSeeText('Espresso, Americano, & Kopi Susu')
         ->assertSeeText('Rp 15.000')
-        ->assertSeeText('Signature Espresso')
-        ->assertSeeText('Kopi Susu Gula Aren')
-        ->assertDontSeeText('Cold Brew Habis')
+        ->assertSeeText('Suasana Soho Coffee')
+        ->assertDontSeeText('Daftar Menu & Harga')
+        ->assertDontSeeText('Kopi Susu Gula Aren')
         ->assertSeeText('Potongan Sepuluh Ribu')
         ->assertDontSeeText('Voucher Nonaktif')
         ->assertSeeText('Masuk / Daftar Member')
@@ -80,7 +79,6 @@ test('both landing pages point signed-in members directly to their digital membe
 test('both landing pages show explicit empty states when menu items, tiers, and rewards are not configured yet', function () {
     $this->get(route('home'))
         ->assertOk()
-        ->assertSeeText('Daftar menu belum diisi di sistem kasir.')
         ->assertSeeText('Belum ada promo voucher yang dibuka hari ini.');
 
     $this->get(route('guide'))

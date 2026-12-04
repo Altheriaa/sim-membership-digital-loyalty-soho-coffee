@@ -309,18 +309,12 @@ test('dashboard retention excludes voided orders and member detail and customer 
         ->assertSeeText('Poin dibatalkan');
 });
 
-test('public home and guide pages pass all available items beyond three per category', function () {
+test('public guide page passes all available items beyond three per category', function () {
     $category = MenuCategory::factory()->create(['name' => 'Makanan']);
 
     foreach (['Ayam Geprek', 'Ayam Penyet', 'Chicken Crispy', 'Roti Bakar'] as $name) {
         MenuItem::factory()->for($category, 'category')->create(['name' => $name, 'price' => 22000]);
     }
-
-    $this->get(route('home'))
-        ->assertOk()
-        ->assertSeeText('Roti Bakar')
-        ->assertSeeText('Makanan (4)')
-        ->assertSeeText('Lihat semua menu (4 menu)');
 
     $this->get(route('guide'))
         ->assertOk()

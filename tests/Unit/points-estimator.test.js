@@ -40,30 +40,31 @@ test('filters menu items by category and search query and resets the filter', ()
 
 test('limits initial menu preview per category and reveals all items on search, category filter, or expand', () => {
     const estimator = createEstimator({
+        previewLimitPerCategory: 3,
         items: [
             { id: 1, category_id: 10, name: 'Menu 1', price: 10000 },
             { id: 2, category_id: 10, name: 'Menu 2', price: 10000 },
             { id: 3, category_id: 10, name: 'Menu 3', price: 10000 },
-            { id: 4, category_id: 10, name: 'Roti Bakar', price: 22000 },
+            { id: 4, category_id: 10, name: 'Menu 4', price: 10000 },
         ],
     });
 
     assert.equal(estimator.hasHiddenMenuItems, true);
     assert.equal(estimator.isMenuVisible(10, 'Menu 1', 0), true);
-    assert.equal(estimator.isMenuVisible(10, 'Roti Bakar', 3), false);
+    assert.equal(estimator.isMenuVisible(10, 'Menu 4', 3), false);
 
-    estimator.search = 'roti';
-    assert.equal(estimator.hasHiddenMenuItems, false);
-    assert.equal(estimator.isMenuVisible(10, 'Roti Bakar', 3), true);
-
-    estimator.search = '';
     estimator.selectedCategory = 10;
-    assert.equal(estimator.isMenuVisible(10, 'Roti Bakar', 3), true);
+    assert.equal(estimator.hasHiddenMenuItems, false);
+    assert.equal(estimator.isMenuVisible(10, 'Menu 4', 3), true);
 
     estimator.selectedCategory = 'all';
+    estimator.search = 'menu 4';
+    assert.equal(estimator.isMenuVisible(10, 'Menu 4', 3), true);
+
+    estimator.search = '';
     estimator.showAllMenu = true;
     assert.equal(estimator.hasHiddenMenuItems, false);
-    assert.equal(estimator.isMenuVisible(10, 'Roti Bakar', 3), true);
+    assert.equal(estimator.isMenuVisible(10, 'Menu 4', 3), true);
 });
 
 test('starts with zero items, zero subtotal, and idle phone status', () => {

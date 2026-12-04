@@ -19,11 +19,11 @@ export default function pointsEstimator({
         previewLimitPerCategory,
         activeSlide: 0,
         touchStartX: null,
+        showAllMenu: false,
         quantities: Object.fromEntries(items.map((item) => [item.id, 0])),
         tierIndex: 0,
         selectedCategory: 'all',
         search: '',
-        showAllMenu: false,
         phone: '',
         phoneState: 'idle',
         phoneError: '',
@@ -111,11 +111,12 @@ export default function pointsEstimator({
 
             for (const item of this.items) {
                 const count = (countsByCategory.get(item.category_id) ?? 0) + 1;
-                countsByCategory.set(item.category_id, count);
 
                 if (count > this.previewLimitPerCategory) {
                     return true;
                 }
+
+                countsByCategory.set(item.category_id, count);
             }
 
             return false;
