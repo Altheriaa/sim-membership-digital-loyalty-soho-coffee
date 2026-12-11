@@ -59,6 +59,9 @@
                                             Diskon {{ Rupiah::format($voucher->discount_amount) }}
                                         @endif
                                         · berlaku {{ $voucher->valid_days }} hari setelah diklaim
+                                        @if ($voucher->daily_claim_limit !== null)
+                                            · maks. {{ $voucher->daily_claim_limit }}/hari per member
+                                        @endif
                                     </p>
                                 </td>
                                 <td class="px-4 py-3 tabular-nums sm:px-6">{{ $voucher->points_cost }}</td>

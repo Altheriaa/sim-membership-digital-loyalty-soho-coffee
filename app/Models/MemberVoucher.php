@@ -81,6 +81,18 @@ class MemberVoucher extends Model
         $query->where('status', 'active')->where('expires_at', '>', now());
     }
 
+    /**
+     * Limit to vouchers claimed within the current calendar day.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeCreatedToday(Builder $query): void
+    {
+        $now = Carbon::now();
+
+        $query->whereBetween('created_at', [$now->copy()->startOfDay(), $now->copy()->endOfDay()]);
+    }
+
     public function isExpired(): bool
     {
         return $this->status === 'active' && $this->expires_at->isPast();

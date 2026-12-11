@@ -62,6 +62,7 @@ return [
         'discount_amount' => 'Nominal diskon',
         'points_cost' => 'Harga poin',
         'quota' => 'Kuota',
+        'daily_claim_limit' => 'Batas klaim harian',
         'valid_days' => 'Masa berlaku',
         'available_from' => 'Tanggal mulai',
         'available_until' => 'Tanggal berakhir',

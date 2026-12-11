@@ -34,7 +34,11 @@
             <div class="flex flex-col gap-3">
                 @foreach ($vouchers as $voucher)
                     @php
-                        $canClaim = $member->points_balance >= $voucher->points_cost && ($voucher->quota === null || $voucher->quota > 0);
+                        $todayClaims = (int) ($todayClaimsByVoucher[$voucher->id] ?? 0);
+                        $dailyLimit = $voucher->daily_claim_limit;
+                        $dailyLimitReached = $dailyLimit !== null && $todayClaims >= $dailyLimit;
+                        $quotaExhausted = $voucher->quota !== null && $voucher->quota <= 0;
+                        $canClaim = $member->points_balance >= $voucher->points_cost && ! $quotaExhausted && ! $dailyLimitReached;
                         $shortfall = max(0, $voucher->points_cost - $member->points_balance);
                     @endphp
                     <article class="overflow-hidden rounded-xl border border-border bg-card text-card-foreground">
@@ -77,6 +81,12 @@
                                             Sisa kuota: {{ $voucher->quota }} kupon
                                         </p>
                                     @endif
+
+                                    @if ($dailyLimit !== null)
+                                        <p class="mt-1 font-mono text-[11px] font-semibold text-muted-foreground tabular-nums">
+                                            Batas harian: {{ min($todayClaims, $dailyLimit) }}/{{ $dailyLimit }} klaim hari ini
+                                        </p>
+                                    @endif
                                 </div>
 
                                 <div>
@@ -92,8 +102,10 @@
                                     @else
                                         <button type="button" disabled
                                             class="flex min-h-11 w-full cursor-not-allowed items-center justify-center rounded-lg border border-border bg-secondary/70 px-3 text-xs font-semibold text-muted-foreground">
-                                            @if ($voucher->quota !== null && $voucher->quota <= 0)
+                                            @if ($quotaExhausted)
                                                 Kuota Habis
+                                            @elseif ($dailyLimitReached)
+                                                Batas Harian Tercapai (Maks. {{ $dailyLimit }}/Hari)
                                             @else
                                                 Kurang {{ number_format($shortfall) }} poin lagi
                                             @endif

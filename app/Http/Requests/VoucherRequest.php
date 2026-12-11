@@ -29,6 +29,7 @@ class VoucherRequest extends FormRequest
             'discount_amount' => ['nullable', 'required_if:type,'.VoucherType::DiscountAmount->value, 'integer', 'min:1', 'max:100000000'],
             'points_cost' => ['required', 'integer', 'min:1', 'max:100000'],
             'quota' => ['nullable', 'integer', $isEditing ? 'min:0' : 'min:1', 'max:1000000'],
+            'daily_claim_limit' => ['nullable', 'integer', 'min:1', 'max:1000'],
             'valid_days' => ['required', 'integer', 'min:1', 'max:365'],
             'available_from' => ['nullable', 'date'],
             'available_until' => ['nullable', 'date', 'after_or_equal:available_from'],

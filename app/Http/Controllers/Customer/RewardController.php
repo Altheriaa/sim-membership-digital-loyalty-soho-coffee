@@ -26,9 +26,20 @@ class RewardController extends Controller
             ->orderBy('points_cost')
             ->get();
 
+        $todayClaimsByVoucher = $vouchers->isEmpty()
+            ? collect()
+            : MemberVoucher::query()
+                ->where('member_id', $member->id)
+                ->whereIn('voucher_id', $vouchers->pluck('id'))
+                ->createdToday()
+                ->selectRaw('voucher_id, count(*) as total')
+                ->groupBy('voucher_id')
+                ->pluck('total', 'voucher_id');
+
         return view('customer.rewards.index', [
             'member' => $member,
             'vouchers' => $vouchers,
+            'todayClaimsByVoucher' => $todayClaimsByVoucher,
         ]);
     }
 
@@ -53,6 +64,19 @@ class RewardController extends Controller
             }
 
             $lockedMember = Member::query()->lockForUpdate()->findOrFail($member->id);
+
+            if ($lockedVoucher->daily_claim_limit !== null) {
+                $todayClaims = $lockedMember->vouchers()
+                    ->where('voucher_id', $lockedVoucher->id)
+                    ->createdToday()
+                    ->count();
+
+                if ($todayClaims >= $lockedVoucher->daily_claim_limit) {
+                    throw ValidationException::withMessages([
+                        'claim' => "Batas klaim harian voucer ini sudah tercapai (maks. {$lockedVoucher->daily_claim_limit} kali per hari).",
+                    ]);
+                }
+            }
 
             if ($lockedMember->points_balance < $lockedVoucher->points_cost) {
                 throw ValidationException::withMessages([

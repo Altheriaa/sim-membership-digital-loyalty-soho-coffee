@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['name', 'type', 'menu_item_id', 'discount_amount', 'points_cost', 'quota', 'valid_days', 'available_from', 'available_until', 'is_active'])]
+#[Fillable(['name', 'type', 'menu_item_id', 'discount_amount', 'points_cost', 'quota', 'daily_claim_limit', 'valid_days', 'available_from', 'available_until', 'is_active'])]
 class Voucher extends Model
 {
     /** @use HasFactory<VoucherFactory> */
@@ -29,6 +29,7 @@ class Voucher extends Model
             'discount_amount' => 'integer',
             'points_cost' => 'integer',
             'quota' => 'integer',
+            'daily_claim_limit' => 'integer',
             'valid_days' => 'integer',
             'available_from' => 'date',
             'available_until' => 'date',

@@ -86,6 +86,7 @@ test('admin creates a free item voucher', function () {
         'discount_amount' => '',
         'points_cost' => 20,
         'quota' => 100,
+        'daily_claim_limit' => 2,
         'valid_days' => 30,
         'available_from' => '2026-11-01',
         'available_until' => '2026-11-30',
@@ -102,9 +103,14 @@ test('admin creates a free item voucher', function () {
         ->and($voucher->discount_amount)->toBeNull()
         ->and($voucher->points_cost)->toBe(20)
         ->and($voucher->quota)->toBe(100)
+        ->and($voucher->daily_claim_limit)->toBe(2)
         ->and($voucher->available_from->toDateString())->toBe('2026-11-01')
         ->and($voucher->available_until->toDateString())->toBe('2026-11-30')
         ->and($voucher->is_active)->toBeTrue();
+
+    $this->get(route('admin.vouchers.index'))
+        ->assertOk()
+        ->assertSeeText('maks. 2/hari per member');
 });
 
 test('admin creates a discount voucher with unlimited quota', function () {
@@ -234,6 +240,8 @@ test('voucher numbers must stay in range', function (string $field, mixed $value
 })->with([
     'zero points' => ['points_cost', 0, 'Harga poin minimal 1.'],
     'zero quota' => ['quota', 0, 'Kuota minimal 1.'],
+    'zero daily claim limit' => ['daily_claim_limit', 0, 'Batas klaim harian minimal 1.'],
+    'daily claim limit above max' => ['daily_claim_limit', 1001, 'Batas klaim harian tidak boleh lebih dari 1000.'],
     'zero validity' => ['valid_days', 0, 'Masa berlaku minimal 1.'],
     'validity above a year' => ['valid_days', 366, 'Masa berlaku tidak boleh lebih dari 365.'],
 ]);
@@ -282,4 +290,21 @@ test('the voucher form shows only the field of the saved type', function () {
         ->assertSee('name="discount_amount"', false);
     expect($response->getContent())
         ->toMatch('/x-show="type === \'discount_amount\'"[^>]*style="display: none"/');
+});
+
+test('admin can clear daily claim limit on an existing voucher', function () {
+    signInAsAdmin();
+    $voucher = Voucher::factory()->create(['daily_claim_limit' => 2]);
+
+    $this->put(route('admin.vouchers.update', $voucher), [
+        'name' => $voucher->name,
+        'type' => 'discount_amount',
+        'discount_amount' => $voucher->discount_amount,
+        'points_cost' => $voucher->points_cost,
+        'daily_claim_limit' => '',
+        'valid_days' => $voucher->valid_days,
+        'is_active' => '1',
+    ])->assertRedirect(route('admin.vouchers.index'));
+
+    expect($voucher->refresh()->daily_claim_limit)->toBeNull();
 });

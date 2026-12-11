@@ -26,6 +26,7 @@ class VoucherFactory extends Factory
             'discount_amount' => fake()->numberBetween(5, 20) * 1000,
             'points_cost' => fake()->numberBetween(5, 30),
             'quota' => null,
+            'daily_claim_limit' => null,
             'valid_days' => 30,
             'available_from' => null,
             'available_until' => null,

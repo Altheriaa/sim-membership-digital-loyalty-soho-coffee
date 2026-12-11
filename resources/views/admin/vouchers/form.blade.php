@@ -40,7 +40,12 @@
         </div>
 
         <x-field name="points_cost" label="Harga dalam poin" type="number" :value="$voucher->points_cost" min="1" inputmode="numeric" hint="Jumlah poin yang dipotong saat member menukar voucer ini." required />
-        <x-field name="quota" label="Kuota klaim" type="number" :value="$voucher->quota" :min="$isEditing ? 0 : 1" inputmode="numeric" optional hint="Kosongkan untuk tanpa batas." />
+
+        <div class="grid gap-5 sm:grid-cols-2">
+            <x-field name="quota" label="Kuota klaim" type="number" :value="$voucher->quota" :min="$isEditing ? 0 : 1" inputmode="numeric" optional hint="Total kupon tersedia. Kosongkan untuk tanpa batas." />
+            <x-field name="daily_claim_limit" label="Batas klaim harian per member" type="number" :value="$voucher->daily_claim_limit" min="1" max="1000" inputmode="numeric" optional hint="Maksimal tukar per member dalam sehari. Kosongkan untuk tanpa batas." />
+        </div>
+
         <x-field name="valid_days" label="Masa berlaku setelah diklaim (hari)" type="number" :value="$voucher->valid_days" min="1" max="365" inputmode="numeric" required />
 
         <div class="grid gap-5 sm:grid-cols-2">
